@@ -654,3 +654,61 @@ VALUES
     'We offer a selection of screening rooms...',
     3
 );
+
+INSERT INTO news (newsTitle, newsText, newsAuthor, newsImage, createdAt) VALUES
+(
+    'Welcome to Our New Website',
+    'We are excited to announce the launch of our completely redesigned website. After months of planning, designing, and testing, we are proud to finally share the result with you. The new site is faster, easier to navigate, and works much better on phones and tablets than the old one did.\n\nOne of the biggest changes is the news section, where you will find regular updates about what is happening in our community. Every article has its own page, a larger image, and a clear layout that makes it comfortable to read, whether you have two minutes or twenty.\n\nWe also listened carefully to the feedback we received over the past year. Many of you told us that finding opening hours and contact details was too difficult, so those are now available from every page. Others asked for a better search function, which is something we are working on and hope to release before the end of the year.\n\nThank you to everyone who helped test the new site and shared their ideas. We hope you enjoy exploring it, and we would love to hear what you think. If you find something that does not work as expected, please let us know and we will fix it as quickly as we can.',
+    'Anna Jensen',
+    'https://picsum.photos/seed/welcome/800/450',
+    '2026-09-01 09:00:00'
+),
+(
+    'Autumn Opening Hours and Seasonal Changes',
+    'As the days get shorter and the temperature drops, it is time to update our opening hours for the autumn season. Starting October 1st, we will be open Monday to Friday from 9:00 to 17:00 and on Saturdays from 10:00 to 14:00. On Sundays and public holidays we will remain closed.\n\nThese changes reflect the way our visitors have used our services over the last few years. We noticed that early mornings and late evenings were quiet during the autumn and winter months, while lunchtime and early afternoon were consistently busy. By adjusting our schedule, we can make sure there are more staff available when you need them most.\n\nPlease note that during the school holiday in week 42, we will have slightly reduced hours, with opening from 10:00 to 15:00 on weekdays. A full overview of exceptions, including the Christmas and New Year period, will be published on this page in early November.\n\nIf you need to reach us outside of opening hours, you can still send an email or use the contact form on the website. We answer all messages within one working day, and urgent requests are prioritized. Thank you for your understanding, and we look forward to seeing you this autumn.',
+    'Lars Nielsen',
+    'https://picsum.photos/seed/hours/800/450',
+    '2026-09-15 11:30:00'
+),
+(
+    'Meet the Team: A Look Behind the Scenes',
+    'Every organization is only as good as the people who work in it, and we are lucky to have a team that cares deeply about what they do. In this first article of our new series, we take you behind the scenes to meet some of the people who keep everything running smoothly, day after day.\n\nOur customer support team is usually the first point of contact for visitors. They answer questions by phone, email, and in person, and they handle everything from simple inquiries to complicated requests. When asked what they enjoy most, they all gave the same answer: helping someone solve a problem and seeing them leave with a smile.\n\nBehind the website is a small but dedicated development team. They are responsible for everything you see on screen, from the layout of the news page to the way forms are validated. A typical day for them starts with a short meeting, followed by focused work on new features, bug fixes, and improvements based on user feedback. They also spend time reviewing each others work, which they say makes the final result much better.\n\nThen there is our events team, who plan and organize everything from small workshops to large community gatherings. Their calendar is full months in advance, and they are already working on next summer. They told us that the secret to a good event is preparation, flexibility, and plenty of coffee.\n\nIn the coming months we will introduce more colleagues and share what makes their work special. If there is someone you would like to hear more about, send us a message and we will do our best to feature them.',
+    'Maria Sørensen',
+    'https://picsum.photos/seed/team/800/450',
+    '2026-09-22 14:15:00'
+),
+(
+    'New Feature: Book Your Appointment Online',
+    'We are happy to introduce a feature that many of you have asked for: online booking. From today, you can book an appointment directly on our website, at any time of day, without having to call or visit in person.\n\nUsing the service is simple. Start by choosing the type of appointment you need, then pick a date from the calendar. Available time slots are shown instantly, so you can see right away what works for you. Once you have confirmed your choice, you will receive an email with all the details, including a link to cancel or reschedule if your plans change.\n\nWe built this feature with accessibility in mind. It works with screen readers, can be used with the keyboard alone, and has been tested on a wide range of devices. If you prefer to book by phone, that option is of course still available, and our staff will be happy to help you.\n\nDuring the first month, we will be monitoring the system closely and collecting feedback. If you notice anything unusual or have ideas for how the booking process could be improved, please get in touch. Your input will directly shape the next version.',
+    'Anna Jensen',
+    'https://picsum.photos/seed/booking/800/450',
+    '2026-10-03 08:45:00'
+),
+(
+    'Community Event Recap: Thank You All',
+    'Last weekend we hosted our annual community event, and it was a tremendous success. More than 150 guests joined us throughout the day, making it one of the best attended events in our history. The weather was kind, the atmosphere was warm, and the energy was fantastic from start to finish.\n\nThe program began at 10:00 with a welcome speech and a short presentation of the past years highlights. After that, visitors could choose between workshops, guided tours, and activities for children. The face painting and the treasure hunt were especially popular, and the line for the pancake stand stretched around the corner for most of the afternoon.\n\nA special thank you goes to our volunteers, who gave up their weekend to help with setup, serving, and cleanup. Without them, the event would not have been possible. We also want to thank our local partners and sponsors, whose generosity made it possible to keep the event free for everyone.\n\nOne of the proudest moments was the donation drive. Together we raised a significant amount for the local youth club, which will use the money to buy new equipment and organize trips for the members this winter. We were deeply moved by the support from everyone who contributed.\n\nPhotos from the day are now available in the gallery. If you took pictures you would like to share, send them to us and we will add them. We are already planning next years event and hope to see you there.',
+    'Peter Hansen',
+    'https://picsum.photos/seed/event/800/450',
+    '2026-10-12 16:20:00'
+),
+(
+    'Scheduled Maintenance This Saturday',
+    'Our website will be briefly unavailable on Saturday night between 01:00 and 03:00 due to scheduled maintenance. During this time we will be updating the server software, improving database performance, and installing important security patches.\n\nWe have chosen this time because traffic is usually at its lowest, and we want to cause as little inconvenience as possible. If everything goes according to plan, the work will be finished well before 03:00, and the site will come back online automatically.\n\nPlease avoid submitting forms or making changes to your account shortly before the maintenance window begins, since unsaved data may be lost. If you are in the middle of something important, we recommend finishing it before midnight.\n\nWe apologize for any inconvenience and thank you for your patience. Regular updates like this help keep the website fast, stable, and secure for everyone.',
+    'Lars Nielsen',
+    NULL,
+    '2026-10-24 10:00:00'
+),
+(
+    'Winter Sale Starts December 1st',
+    'Our biggest sale of the year is almost here. Beginning December 1st, you will find generous discounts across all categories, with savings of up to 50 percent on selected items. Whether you are looking for something for yourself or searching for the perfect gift, this is the best time to shop.\n\nThe sale will run for three weeks, with new offers added every Monday. Some of the most popular products are expected to sell out quickly, so we recommend visiting early if you have your eye on something specific. Items are available while stocks last, and we cannot guarantee restocking during the sale period.\n\nSubscribers to our newsletter will get early access, starting on November 28th, which is 3 days before the public launch. If you have not signed up yet, you can do so at the bottom of any page. It only takes a few seconds, and you can unsubscribe at any time.\n\nWe will also be extending our return policy for the holiday season. Anything purchased between December 1st and December 24th can be returned until January 31st, as long as it is unused and in its original packaging. We want you to shop with confidence and enjoy the season without worry.',
+    'Maria Sørensen',
+    'https://picsum.photos/seed/sale/800/450',
+    '2026-11-10 12:00:00'
+),
+(
+    'Year in Review: What We Achieved Together',
+    'As the year draws to a close, it is a good moment to look back at everything we have accomplished together. It has been a busy and rewarding twelve months, full of new ideas, new faces, and plenty of memorable moments.\n\nThe launch of our redesigned website was undoubtedly one of the biggest milestones. Thousands of visitors have used it since September, and the feedback has been overwhelmingly positive. The introduction of online booking has also made a real difference, saving time for both visitors and staff.\n\nOn the community side, we organized more events than ever before. From workshops and open days to the autumn gathering that brought together more than 150 guests, we saw first hand how much it means to meet in person. The money raised for the local youth club is something we will remember for a long time.\n\nBehind the scenes, our team has grown, and we have invested in training and better tools. These changes may not always be visible, but they make it possible to deliver a higher standard of service every day.\n\nLooking ahead, we have many plans for next year, including a new search function, more articles in the Meet the Team series, and a larger summer event. Thank you for being part of our story. We wish you a peaceful holiday season and a happy new year.',
+    'Peter Hansen',
+    'https://picsum.photos/seed/review/800/450',
+    '2026-11-20 15:30:00'
+);
