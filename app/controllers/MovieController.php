@@ -7,7 +7,7 @@ class MovieController {
         $this->movie = $movie;
     }
 
-    public function home() {
+    public function movie() {
         $movies = $this->movie->getActiveMovies();
         require __DIR__ . '/../views/home.php';
     }
