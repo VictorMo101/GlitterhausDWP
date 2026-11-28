@@ -2,13 +2,19 @@
 
 class MovieController {
     private $movie;
+    private $news;
+    private $about;
 
-    public function __construct($movie) {
+    public function __construct($movie, $news, $about) {
         $this->movie = $movie;
+        $this->news = $news;
+        $this->about = $about;
     }
 
-    public function home() {
+    public function movie() {
         $movies = $this->movie->getActiveMovies();
+        $latestNews = $this->news->getLatestNews();
+        $aboutSections = $this->about->getSections();
         require __DIR__ . '/../views/home.php';
     }
 

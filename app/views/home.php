@@ -1,12 +1,17 @@
 <?php
 $pageTitle = 'Glitterhaus Cinema';
-require __DIR__ . '/../../includes/header.php';
+require __DIR__ . '/partials/header.php';
 ?>
-    <section class="page-heading">
+    <section class="page-heading" id="home-program">
         <p class="eyebrow">Your next night out</p>
         <h1>Now showing</h1>
         <p>Discover something worth watching at Glitterhaus Cinema.</p>
     </section>
+    <nav class="home-shortcuts" aria-label="Homepage sections">
+        <a class="button" href="#home-program">Program</a>
+        <a class="button" href="#home-news">Latest news</a>
+        <a class="button" href="#home-about">About Glitterhaus</a>
+    </nav>
     <?php if (empty($movies)): ?>
         <div class="empty-state">
             <p>No movies are currently available.</p>
@@ -34,4 +39,51 @@ require __DIR__ . '/../../includes/header.php';
             <?php endforeach; ?>
         </section>
     <?php endif; ?>
-<?php require __DIR__ . '/../../includes/footer.php'; ?>
+
+    <section class="home-news" id="home-news">
+        <div class="home-news__heading">
+            <div>
+                <p class="eyebrow">Stay up to date</p>
+                <h2>Latest news</h2>
+            </div>
+            <a href="index.php?page=newsOverview">All news</a>
+        </div>
+        <?php if (empty($latestNews)): ?>
+            <p class="home-news__empty">No news articles yet.</p>
+        <?php else: ?>
+            <ul class="home-news__list">
+                <?php foreach ($latestNews as $article): ?>
+                    <li>
+                        <a href="index.php?page=newsArticle&amp;newsId=<?= (int) $article['newsId'] ?>">
+                            <span><?= htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <time datetime="<?= htmlspecialchars($article['createdAt'], ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars(date('M j, Y', strtotime($article['createdAt'])), ENT_QUOTES, 'UTF-8') ?>
+                            </time>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+
+    <section class="home-about" id="home-about">
+        <div class="home-news__heading">
+            <div>
+                <p class="eyebrow">Get to know us</p>
+                <h2>About Glitterhaus</h2>
+            </div>
+        </div>
+        <?php if (empty($aboutSections)): ?>
+            <p class="home-news__empty">About information is currently unavailable.</p>
+        <?php else: ?>
+            <div class="home-about__grid">
+                <?php foreach ($aboutSections as $section): ?>
+                    <article class="about-card">
+                        <h2><?= htmlspecialchars($section['title'], ENT_QUOTES, 'UTF-8') ?></h2>
+                        <p><?= htmlspecialchars($section['content'], ENT_QUOTES, 'UTF-8') ?></p>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php require __DIR__ . '/partials/footer.php'; ?>
