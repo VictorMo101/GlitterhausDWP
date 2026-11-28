@@ -19,7 +19,7 @@ $auth = new AuthController(new User($connection));
 $movies = new MovieController(new Movie($connection), new News($connection), new About($connection));
 $bookings = new BookingController(new Booking($connection));
 $news = new NewsController(new News($connection));
-$admin = new AdminController(['about' => new About($connection)]);
+$admin = new AdminController(['about' => new About($connection), 'news' => new News($connection)]);
 
 $routes = [
     'about' => [$about, 'about'],

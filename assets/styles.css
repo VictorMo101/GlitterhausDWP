@@ -554,11 +554,13 @@ input:focus {
     overflow-wrap: anywhere;
 }
 
-.admin-about-section {
+.admin-about-section,
+.admin-news-section {
     margin-top: 2rem;
 }
 
-.admin-about-section h2 {
+.admin-about-section h2,
+.admin-news-section h2 {
     margin-bottom: 1rem;
 }
 
@@ -578,7 +580,50 @@ form.about-admin-form {
     max-width: 700px;
 }
 
-.about-admin-form textarea {
+.news-admin-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: start;
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+}
+
+form.news-admin-form {
+    max-width: 900px;
+}
+
+.news-admin-image-label {
+    margin: 0.75rem 0 0;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.news-admin-image {
+    display: block;
+    width: min(100%, 320px);
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+}
+
+.news-admin-remove-image {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.news-admin-remove-image input {
+    width: auto;
+}
+
+.about-admin-form textarea,
+.news-admin-form textarea {
     width: 100%;
     resize: vertical;
     border: 1px solid var(--border);
@@ -589,12 +634,14 @@ form.about-admin-form {
     font: 1rem Georgia, serif;
 }
 
-.about-admin-form textarea:focus {
+.about-admin-form textarea:focus,
+.news-admin-form textarea:focus {
     outline: 2px solid var(--accent);
     border-color: transparent;
 }
 
-form.about-delete-form {
+form.about-delete-form,
+form.news-delete-form {
     display: block;
 }
 
@@ -1074,6 +1121,10 @@ footer .page-container {
     }
 
     .about-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .news-admin-card {
         grid-template-columns: 1fr;
     }
 
