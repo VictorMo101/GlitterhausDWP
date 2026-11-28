@@ -68,4 +68,12 @@ class AdminController {
         unset($_SESSION['admin_about_message']);
         require_once __DIR__ . "/../views/admin/adminAbout.php";
     }
+
+    public function adminNews() {
+        if (!is_admin()) {
+            redirect_to('index.php?page=home');
+        }
+
+        require_once __DIR__ . "/../views/admin/adminNews.php";
+    }
 }

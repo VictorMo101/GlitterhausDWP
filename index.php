@@ -34,6 +34,7 @@ $routes = [
     'logout' => [$auth, 'logout'],
     'admin' => [$admin, 'admin'],
     'adminAbout' => [$admin, 'adminAbout'],
+    'adminNews' => [$admin, 'adminNews'],
 ];
 $page = $_GET['page'] ?? 'home';
 
