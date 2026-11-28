@@ -25,6 +25,7 @@ $routes = [
     'about' => [$about, 'about'],
     'home' => [$movies, 'movie'],
     'newsOverview' => [$news, 'news'],
+    'newsArticle' => [$news, 'newsArticle'],
     'movieDetails' => [$movies, 'movieDetails'],
     'movieBooking' => [$bookings, 'movieBooking'],
     'bookings' => [$bookings, 'index'],

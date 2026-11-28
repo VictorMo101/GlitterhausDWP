@@ -16,4 +16,15 @@ class News {
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function getNewsById($newsId) {
+        $query = "SELECT newsId, newsTitle AS title, newsText AS content,
+                         newsAuthor, newsImage, createdAt
+                  FROM news
+                  WHERE newsId = :newsId";
+        $statement = $this->connection->prepare($query);
+        $statement->execute(['newsId' => $newsId]);
+
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
 }

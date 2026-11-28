@@ -15,7 +15,7 @@ require __DIR__ . '/partials/header.php';
 <?php else: ?>
     <section class="news-list">
         <?php foreach ($articles as $article): ?>
-            <article class="news-card">
+            <a class="news-card" href="index.php?page=newsArticle&amp;newsId=<?= (int) $article['newsId'] ?>">
                 <?php if (!empty($article['newsImage'])): ?>
                     <img
                         class="news-card__image"
@@ -26,7 +26,7 @@ require __DIR__ . '/partials/header.php';
                 <?php endif; ?>
                 <h2 class="news-card__title"><?= htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8') ?></h2>
                 <div class="news-card__content">
-                    <p><?= nl2br(htmlspecialchars($article['content'], ENT_QUOTES, 'UTF-8')) ?></p>
+                    <p class="news-card__excerpt"><?= nl2br(htmlspecialchars($article['content'], ENT_QUOTES, 'UTF-8')) ?></p>
                     <p class="news-card__meta">
                         <small>
                             By <?= htmlspecialchars($article['newsAuthor'], ENT_QUOTES, 'UTF-8') ?>
@@ -37,7 +37,7 @@ require __DIR__ . '/partials/header.php';
                         </small>
                     </p>
                 </div>
-            </article>
+            </a>
         <?php endforeach; ?>
     </section>
 <?php endif; ?>
