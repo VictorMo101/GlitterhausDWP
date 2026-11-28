@@ -13,6 +13,10 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
     color: var(--ink);
@@ -121,6 +125,29 @@ h1 {
     gap: 1.5rem;
 }
 
+.home-shortcuts {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: -0.75rem 0 2rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: rgba(21, 19, 19, 0.94);
+    backdrop-filter: blur(0.5rem);
+}
+
+.page-heading,
+.home-news,
+.home-about {
+    scroll-margin-top: 6rem;
+}
+
 .home-news {
     margin-top: 3rem;
     padding: 1.25rem;
@@ -192,6 +219,25 @@ h1 {
 
 .home-news__empty {
     margin: 0;
+}
+
+.home-about {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: rgba(33, 30, 29, 0.8);
+}
+
+.home-about__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1rem;
+}
+
+.home-about__grid .about-card {
+    min-width: 0;
+    padding: 1rem;
 }
 
 .movie-link {
@@ -1102,5 +1148,11 @@ footer .page-container {
 
     .booking-details {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 }
