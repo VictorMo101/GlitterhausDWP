@@ -39,7 +39,8 @@ $page = $_GET['page'] ?? 'home';
 
 if (!isset($routes[$page])) {
     http_response_code(404);
-    $page = 'home';
+    require __DIR__ . '/app/views/404.php';
+    exit;
 }
 
 call_user_func($routes[$page]);
