@@ -3,7 +3,7 @@ $pageTitle = 'Manage news - Glitterhaus Cinema';
 require __DIR__ . '/../partials/header.php';
 ?>
 <section class="page-heading">
-    <a href="index.php?page=admin" class="button button-small">↩ Back to Admin Dashboard</a>
+    <a href="index.php?page=admin" class="button-small">↩ Back to Admin Dashboard</a>
     <h1>Manage News</h1>
 </section>
 
