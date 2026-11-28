@@ -34,4 +34,30 @@ require __DIR__ . '/partials/header.php';
             <?php endforeach; ?>
         </section>
     <?php endif; ?>
+
+    <section class="home-news">
+        <div class="home-news__heading">
+            <div>
+                <p class="eyebrow">Stay up to date</p>
+                <h2>Latest news</h2>
+            </div>
+            <a href="index.php?page=newsOverview">All news</a>
+        </div>
+        <?php if (empty($latestNews)): ?>
+            <p class="home-news__empty">No news articles yet.</p>
+        <?php else: ?>
+            <ul class="home-news__list">
+                <?php foreach ($latestNews as $article): ?>
+                    <li>
+                        <a href="index.php?page=newsArticle&amp;newsId=<?= (int) $article['newsId'] ?>">
+                            <span><?= htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <time datetime="<?= htmlspecialchars($article['createdAt'], ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars(date('M j, Y', strtotime($article['createdAt'])), ENT_QUOTES, 'UTF-8') ?>
+                            </time>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
 <?php require __DIR__ . '/partials/footer.php'; ?>

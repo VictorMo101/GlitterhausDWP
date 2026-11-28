@@ -16,7 +16,7 @@ require_once __DIR__ . "/app/controllers/NewsController.php";
 
 $about = new AboutController(new About($connection));
 $auth = new AuthController(new User($connection));
-$movies = new MovieController(new Movie($connection));
+$movies = new MovieController(new Movie($connection), new News($connection));
 $bookings = new BookingController(new Booking($connection));
 $news = new NewsController(new News($connection));
 $admin = new AdminController(['about' => new About($connection)]);

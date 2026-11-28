@@ -3,7 +3,7 @@ $pageTitle = $article['title'] . ' - News - Glitterhaus Cinema';
 require __DIR__ . '/partials/header.php';
 ?>
 
-<a class="back-link" href="index.php?page=newsOverview">&larr; Back to news</a>
+<a class="back-link" href="index.php?page=newsOverview">↩ Back to news</a>
 <article class="news-article">
     <?php if (!empty($article['newsImage'])): ?>
         <img
