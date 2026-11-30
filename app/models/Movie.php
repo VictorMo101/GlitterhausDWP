@@ -31,6 +31,18 @@ class Movie {
         return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function getGenresByMovieId($movieId) {
+        $query = "SELECT genres.genreName
+                  FROM movieGenres
+                  INNER JOIN genres ON genres.genreId = movieGenres.genreId
+                  WHERE movieGenres.movieId = :movieId
+                  ORDER BY genres.genreName";
+        $statement = $this->connection->prepare($query);
+        $statement->execute(['movieId' => $movieId]);
+
+        return $statement->fetchAll(PDO::FETCH_COLUMN);
+    }
+
     public function getScreeningsByMovieId($movieId) {
         $query = "SELECT screeningId, startsAt, endsAt, ticketPrice,
                          auditoriums.name AS auditoriumName
