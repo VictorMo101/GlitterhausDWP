@@ -11,7 +11,11 @@ require_once __DIR__ . "/app/controllers/AuthController.php";
 require_once __DIR__ . "/app/controllers/MovieController.php";
 require_once __DIR__ . "/app/controllers/BookingController.php";
 require_once __DIR__ . "/app/controllers/AboutController.php";
-require_once __DIR__ . "/app/controllers/AdminController.php";
+require_once __DIR__ . "/app/controllers/admin/AdminDashboardController.php";
+require_once __DIR__ . "/app/controllers/admin/AdminAboutController.php";
+require_once __DIR__ . "/app/controllers/admin/AdminCompanyInfoController.php";
+require_once __DIR__ . "/app/controllers/admin/AdminOpeningHoursController.php";
+require_once __DIR__ . "/app/controllers/admin/AdminNewsController.php";
 require_once __DIR__ . "/app/controllers/NewsController.php";
 
 $about = new AboutController(new About($connection));
@@ -19,7 +23,13 @@ $auth = new AuthController(new User($connection));
 $movies = new MovieController(new Movie($connection), new News($connection), new About($connection));
 $bookings = new BookingController(new Booking($connection));
 $news = new NewsController(new News($connection));
-$admin = new AdminController(['about' => new About($connection), 'news' => new News($connection)]);
+$adminAboutModel = new About($connection);
+$adminNewsModel = new News($connection);
+$adminDashboard = new AdminDashboardController();
+$adminAbout = new AdminAboutController($adminAboutModel);
+$adminCompanyInfo = new AdminCompanyInfoController($adminAboutModel);
+$adminOpeningHours = new AdminOpeningHoursController($adminAboutModel);
+$adminNews = new AdminNewsController($adminNewsModel);
 
 $routes = [
     'about' => [$about, 'about'],
@@ -32,9 +42,11 @@ $routes = [
     'login' => [$auth, 'login'],
     'register' => [$auth, 'register'],
     'logout' => [$auth, 'logout'],
-    'admin' => [$admin, 'admin'],
-    'adminAbout' => [$admin, 'adminAbout'],
-    'adminNews' => [$admin, 'adminNews'],
+    'admin' => [$adminDashboard, 'admin'],
+    'adminAbout' => [$adminAbout, 'adminAbout'],
+    'adminCompanyInfo' => [$adminCompanyInfo, 'update'],
+    'adminOpeningHours' => [$adminOpeningHours, 'update'],
+    'adminNews' => [$adminNews, 'adminNews'],
 ];
 $page = $_GET['page'] ?? 'home';
 
