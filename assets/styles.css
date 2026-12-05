@@ -22,8 +22,7 @@ body {
     margin: 0;
     color: var(--ink);
     background: radial-gradient(circle at top right, #3a2720 0, var(--background) 38rem);
-    font-family: Georgia, "Times New Roman", serif;
-    line-height: 1.6;
+    font: 1rem/1.6 Arial, Helvetica, sans-serif;
 }
 
 a {
@@ -57,8 +56,7 @@ header {
 
 .brand {
     color: var(--ink);
-    font-size: 1.35rem;
-    font-weight: bold;
+    font: bold 1.35rem Georgia, "Times New Roman", serif;
     letter-spacing: 0.03em;
 }
 
@@ -73,7 +71,6 @@ header {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 1rem;
-    font-family: Arial, sans-serif;
     font-size: 0.9rem;
 }
 
@@ -113,7 +110,6 @@ h1 {
 .eyebrow {
     margin: 0 0 0.75rem;
     color: var(--accent);
-    font-family: Arial, sans-serif;
     font-size: 0.75rem;
     font-weight: bold;
     letter-spacing: 0.16em;
@@ -214,7 +210,6 @@ h1 {
 .home-news__list time,
 .home-news__empty {
     color: var(--muted);
-    font-family: Arial, sans-serif;
     font-size: 0.8rem;
 }
 
@@ -286,7 +281,6 @@ h1 {
 
 .movie-meta {
     color: var(--muted);
-    font-family: Arial, sans-serif;
     font-size: 0.82rem;
 }
 
@@ -298,11 +292,12 @@ h1 {
     display: inline-block;
     border: 0;
     border-radius: 0.35rem;
-    padding: 0.75rem 1.2rem;
+    padding: 0.5rem 1.2rem;
     color: #22170f;
     background: var(--accent);
     cursor: pointer;
-    font: bold 0.9rem Arial, sans-serif;
+    font-size: 0.9rem;
+    font-weight: bold;
 }
 
 .button:hover {
@@ -327,7 +322,6 @@ h1 {
     margin-right: auto;
     margin-left: auto;
     margin-bottom: 2rem;
-    font-family: Arial, sans-serif;
     font-size: 0.9rem;
 }
 
@@ -382,22 +376,24 @@ form:not(.site-nav form) {
 
 label {
     margin-top: 0.75rem;
-    font-family: Arial, sans-serif;
     font-size: 0.85rem;
     font-weight: bold;
 }
 
-input:not([type="submit"]) {
+input:not([type="submit"]),
+select {
     width: 100%;
     border: 1px solid var(--border);
     border-radius: 0.35rem;
     padding: 0.8rem;
     color: var(--ink);
     background: var(--background);
-    font: 1rem Georgia, serif;
+    font: inherit;
+    line-height: normal;
 }
 
-input:focus {
+input:focus,
+select:focus {
     outline: 2px solid var(--accent);
     border-color: transparent;
 }
@@ -409,7 +405,6 @@ input:focus {
 .form-footer {
     margin-bottom: 0;
     color: var(--muted);
-    font-family: Arial, sans-serif;
     font-size: 0.9rem;
 }
 
@@ -468,7 +463,6 @@ input:focus {
 .about-details__table {
     width: 100%;
     border-collapse: collapse;
-    font-family: Arial, sans-serif;
     font-size: 0.9rem;
     text-align: left;
 }
@@ -614,7 +608,6 @@ input:focus {
 
 .news-article__meta {
     color: var(--muted);
-    font-family: Arial, sans-serif;
     font-size: 0.9rem;
 }
 
@@ -640,6 +633,16 @@ input:focus {
     margin-bottom: 1rem;
 }
 
+.contact-info-admin-section h2,
+.opening-hours-admin-section h2 {
+    margin-bottom: 0.55rem;
+    font-size: 1.35rem;
+}
+
+.opening-hours-admin-section {
+    margin-top: 1.25rem;
+}
+
 .about-admin-card {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -650,6 +653,100 @@ input:focus {
     border: 1px solid var(--border);
     border-radius: 0.75rem;
     background: var(--surface);
+}
+
+.contact-admin-card,
+.opening-hours-admin-card {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.contact-admin-card {
+    padding: 0.9rem;
+}
+
+.contact-admin-card .about-admin-form {
+    max-width: 560px;
+    gap: 0.35rem;
+}
+
+.contact-admin-card label {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+}
+
+.contact-admin-card input {
+    padding: 0.55rem 0.65rem;
+    font-size: 0.9rem;
+}
+
+.contact-admin-card .button {
+    width: fit-content;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+.contact-admin-logo-label {
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+}
+
+.contact-admin-logo {
+    width: 5.5rem;
+    height: 5.5rem;
+}
+
+.opening-hours-admin-card {
+    gap: 0;
+    padding: 0.75rem;
+}
+
+form:not(.site-nav form).opening-hours-admin-row {
+    grid-template-columns: minmax(8rem, 0.7fr) repeat(2, minmax(8rem, 1fr)) auto;
+    align-items: end;
+    gap: 0;
+    padding: 0.25rem 0;
+}
+
+.opening-hours-admin-field {
+    min-width: 0;
+    padding-right: 0.5rem;
+}
+
+.opening-hours-admin-field label {
+    display: block;
+    margin: 0 0 0.2rem;
+    font-size: 0.85rem;
+}
+
+.opening-hours-admin-day {
+    align-self: center;
+    padding-right: 0.5rem;
+    font-size: 1rem;
+}
+
+.opening-hours-admin-field input {
+    padding: 0.45rem 0.5rem;
+    font-size: 1rem;
+}
+
+.opening-hours-admin-row .button {
+    align-self: end;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 650px) {
+    .about-admin-card {
+        grid-template-columns: 1fr;
+    }
+
+    form:not(.site-nav form).opening-hours-admin-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .opening-hours-admin-row .button {
+        grid-column: 2;
+    }
 }
 
 form.about-admin-form {
@@ -674,9 +771,25 @@ form.news-admin-form {
 
 .news-admin-image-label {
     margin: 0.75rem 0 0;
-    font-family: Arial, sans-serif;
     font-size: 0.85rem;
     font-weight: bold;
+}
+
+.contact-admin-logo-label {
+    margin: 0.75rem 0 0;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.contact-admin-logo {
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    background: var(--background);
 }
 
 .news-admin-image {
@@ -707,7 +820,8 @@ form.news-admin-form {
     padding: 0.75rem;
     color: var(--ink);
     background: var(--background);
-    font: 1rem Georgia, serif;
+    font: inherit;
+    line-height: normal;
 }
 
 .about-admin-form textarea:focus,
@@ -829,7 +943,8 @@ form.news-delete-form {
 .showtime-day h3 {
     margin: 0 0 0.5rem;
     color: var(--ink);
-    font: bold 0.85rem Arial, sans-serif;
+    font-size: 0.85rem;
+    font-weight: bold;
     text-align: center;
 }
 
@@ -923,14 +1038,13 @@ form.news-delete-form {
 
 .booking-details dt {
     color: var(--muted);
-    font: 0.7rem Arial, sans-serif;
+    font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
 .booking-details dd {
     margin: 0.25rem 0 0;
-    font-family: Arial, sans-serif;
     font-size: 0.9rem;
 }
 
@@ -950,7 +1064,6 @@ form.news-delete-form {
     gap: 1rem;
     margin: 2rem 0 1.5rem;
     color: var(--muted);
-    font-family: Arial, sans-serif;
     font-size: 0.85rem;
 }
 
@@ -979,12 +1092,12 @@ form.seat-booking-form {
     border-radius: 0.75rem;
     padding: 1rem;
     background: var(--surface);
-    font-family: Arial, sans-serif;
 }
 
 .seat-selection-panel h2 {
     margin: 0 0 1rem;
-    font: bold 1rem Georgia, serif;
+    font-size: 1rem;
+    font-weight: bold;
 }
 
 .ticket-counter {
@@ -1049,7 +1162,8 @@ form.seat-booking-form {
     color: var(--muted);
     background: linear-gradient(180deg, rgba(232, 164, 92, 0.2), rgba(232, 164, 92, 0.03));
     box-shadow: 0 0 1.5rem rgba(232, 164, 92, 0.2);
-    font: bold 0.75rem Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: bold;
     letter-spacing: 0.15em;
     text-align: center;
     text-transform: uppercase;
@@ -1079,7 +1193,8 @@ form.seat-booking-form {
 .seat-row-label {
     width: 1.25rem;
     color: var(--muted);
-    font: bold 0.8rem Arial, sans-serif;
+    font-size: 0.8rem;
+    font-weight: bold;
     text-align: center;
 }
 
@@ -1092,7 +1207,8 @@ form.seat-booking-form {
     border: 1px solid rgba(16, 38, 23, 0.25);
     border-radius: 0.55rem 0.55rem 0.35rem 0.35rem;
     color: #102617;
-    font: bold 0.75rem Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: bold;
     transition: transform 0.2s ease, filter 0.2s ease;
 }
 
@@ -1142,7 +1258,9 @@ form.seat-booking-form {
     color: var(--ink);
     background: var(--surface-light);
     cursor: pointer;
-    font: bold 0.75rem/1 Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: bold;
+    line-height: 1;
 }
 
 .seat-control:hover {
@@ -1158,7 +1276,6 @@ form.seat-booking-form {
 footer {
     border-top: 1px solid var(--border);
     color: var(--muted);
-    font-family: Arial, sans-serif;
     font-size: 0.8rem;
 }
 

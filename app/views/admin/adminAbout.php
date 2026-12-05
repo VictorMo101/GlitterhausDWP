@@ -1,15 +1,108 @@
 <?php
-$pageTitle = 'Manage about - Glitterhaus Cinema';
+$pageTitle = 'Manage About page - Glitterhaus Cinema';
 require __DIR__ . '/../partials/header.php';
 ?>
 <section class="page-heading">
     <a href="index.php?page=admin" class="button-small">↩ Back to Admin Dashboard</a>
-    <h1>Manage About sections</h1>
+    <h1>Manage About page</h1>
 </section>
 
 <?php if (!empty($adminAboutMessage)): ?>
     <p class="alert"><?= htmlspecialchars($adminAboutMessage, ENT_QUOTES, 'UTF-8') ?></p>
 <?php endif; ?>
+
+<section class="admin-about-section contact-info-admin-section">
+    <h2>Contact information</h2>
+    <?php if (!empty($contactInfo)): ?>
+        <article class="about-admin-card contact-admin-card">
+            <form action="index.php?page=adminAbout"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="about-admin-form">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="action" value="contact_update">
+                <input type="hidden" name="contactInfoId" value="<?= (int) $contactInfo['contactInfoId'] ?>">
+
+                <label for="contact-address">Address</label>
+                <input id="contact-address"
+                       name="address"
+                       type="text"
+                       maxlength="255"
+                       value="<?= htmlspecialchars($contactInfo['address'], ENT_QUOTES, 'UTF-8') ?>"
+                       required>
+
+                <label for="contact-phone">Phone</label>
+                <input id="contact-phone"
+                       name="phoneNumber"
+                       type="tel"
+                       maxlength="20"
+                       value="<?= htmlspecialchars($contactInfo['phoneNumber'], ENT_QUOTES, 'UTF-8') ?>"
+                       required>
+
+                <label for="contact-email">Email</label>
+                <input id="contact-email"
+                       name="email"
+                       type="email"
+                       maxlength="100"
+                       value="<?= htmlspecialchars($contactInfo['email'], ENT_QUOTES, 'UTF-8') ?>"
+                       required>
+
+                <p class="contact-admin-logo-label">Current logo</p>
+                <img class="contact-admin-logo"
+                     src="<?= htmlspecialchars($contactInfo['logoKey'], ENT_QUOTES, 'UTF-8') ?>"
+                     alt="Current Glitterhaus Cinema logo">
+
+                <label for="contact-logo-file">Upload a new logo (optional, max 5 MB)</label>
+                <input id="contact-logo-file"
+                       name="logoFile"
+                       type="file"
+                       accept="image/jpeg,image/png,image/gif,image/webp">
+
+                <button class="button" type="submit">Update contact information</button>
+            </form>
+        </article>
+    <?php else: ?>
+        <p class="empty-state">No contact information exists to update.</p>
+    <?php endif; ?>
+</section>
+
+<section class="admin-about-section opening-hours-admin-section">
+    <h2>Opening hours</h2>
+    <?php if (empty($openingHours)): ?>
+        <p class="empty-state">No opening hours exist to update.</p>
+    <?php else: ?>
+        <article class="about-admin-card opening-hours-admin-card">
+            <?php foreach ($openingHours as $hours): ?>
+                <form action="index.php?page=adminAbout" method="post" class="opening-hours-admin-row">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="action" value="opening_hours_update">
+                    <input type="hidden" name="openingHoursId" value="<?= (int) $hours['openingHoursId'] ?>">
+
+                    <span class="opening-hours-admin-day"><?= htmlspecialchars($hours['dayOfTheWeek'], ENT_QUOTES, 'UTF-8') ?></span>
+
+                    <div class="opening-hours-admin-field">
+                        <label for="hours-open-<?= (int) $hours['openingHoursId'] ?>">Opens at</label>
+                        <input id="hours-open-<?= (int) $hours['openingHoursId'] ?>"
+                               name="openTime"
+                               type="time"
+                               value="<?= $hours['openTime'] === null ? '' : htmlspecialchars(substr($hours['openTime'], 0, 5), ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div class="opening-hours-admin-field">
+                        <label for="hours-close-<?= (int) $hours['openingHoursId'] ?>">Closes at</label>
+                        <input id="hours-close-<?= (int) $hours['openingHoursId'] ?>"
+                               name="closeTime"
+                               type="time"
+                               value="<?= $hours['closeTime'] === null ? '' : htmlspecialchars(substr($hours['closeTime'], 0, 5), ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <button class="button" type="submit">Update</button>
+                </form>
+            <?php endforeach; ?>
+        </article>
+        <p class="form-footer">Leave both times blank to mark a day as closed.</p>
+    <?php endif; ?>
+</section>
 
 <section class="admin-about-section">
     <h2>Add a section</h2>
@@ -80,4 +173,5 @@ require __DIR__ . '/../partials/header.php';
         <?php endforeach; ?>
     <?php endif; ?>
 </section>
+
 <?php require __DIR__ . '/../partials/footer.php'; ?>
