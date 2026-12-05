@@ -16,7 +16,7 @@ class About {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getcompanyInfo() {
+    public function getCompanyInfo() {
         $query = "SELECT companyInfoId, address, phoneNumber, email, logoKey
                   FROM companyInfo
                   ORDER BY companyInfoId
@@ -35,7 +35,7 @@ class About {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function updatecompanyInfo($companyInfoId, $address, $phoneNumber, $email, $logoKey) {
+    public function updateCompanyInfo($companyInfoId, $address, $phoneNumber, $email, $logoKey) {
         $query = "UPDATE companyInfo
                   SET address = :address, phoneNumber = :phoneNumber,
                       email = :email, logoKey = :logoKey

@@ -7,15 +7,15 @@ require __DIR__ . '/../partials/header.php';
     <h1>Manage About page</h1>
 </section>
 
-<?php if (!empty($adminAboutMessage)): ?>
-    <p class="alert"><?= htmlspecialchars($adminAboutMessage, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
+<?php foreach ($adminAboutMessages as $message): ?>
+    <p class="alert"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+<?php endforeach; ?>
 
 <section class="admin-about-section contact-info-admin-section">
     <h2>Contact information</h2>
     <?php if (!empty($companyInfo)): ?>
         <article class="about-admin-card contact-admin-card">
-            <form action="index.php?page=adminAbout"
+            <form action="index.php?page=adminCompanyInfo"
                   method="post"
                   enctype="multipart/form-data"
                   class="about-admin-form">
@@ -72,7 +72,7 @@ require __DIR__ . '/../partials/header.php';
         <p class="empty-state">No opening hours exist to update.</p>
     <?php else: ?>
         <article class="about-admin-card opening-hours-admin-card">
-            <form action="index.php?page=adminAbout" method="post" class="opening-hours-admin-form">
+            <form action="index.php?page=adminOpeningHours" method="post" class="opening-hours-admin-form">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="action" value="opening_hours_update">
 
