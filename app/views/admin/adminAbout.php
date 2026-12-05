@@ -72,33 +72,35 @@ require __DIR__ . '/../partials/header.php';
         <p class="empty-state">No opening hours exist to update.</p>
     <?php else: ?>
         <article class="about-admin-card opening-hours-admin-card">
-            <?php foreach ($openingHours as $hours): ?>
-                <form action="index.php?page=adminAbout" method="post" class="opening-hours-admin-row">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
-                    <input type="hidden" name="action" value="opening_hours_update">
-                    <input type="hidden" name="openingHoursId" value="<?= (int) $hours['openingHoursId'] ?>">
+            <form action="index.php?page=adminAbout" method="post" class="opening-hours-admin-form">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="action" value="opening_hours_update">
 
-                    <span class="opening-hours-admin-day"><?= htmlspecialchars($hours['dayOfTheWeek'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php foreach ($openingHours as $hours): ?>
+                    <div class="opening-hours-admin-row">
+                        <span class="opening-hours-admin-day"><?= htmlspecialchars($hours['dayOfTheWeek'], ENT_QUOTES, 'UTF-8') ?></span>
 
-                    <div class="opening-hours-admin-field">
-                        <label for="hours-open-<?= (int) $hours['openingHoursId'] ?>">Opens at</label>
-                        <input id="hours-open-<?= (int) $hours['openingHoursId'] ?>"
-                               name="openTime"
-                               type="time"
-                               value="<?= $hours['openTime'] === null ? '' : htmlspecialchars(substr($hours['openTime'], 0, 5), ENT_QUOTES, 'UTF-8') ?>">
+                        <div class="opening-hours-admin-field">
+                            <label for="hours-open-<?= (int) $hours['openingHoursId'] ?>">Opens at</label>
+                            <input id="hours-open-<?= (int) $hours['openingHoursId'] ?>"
+                                   name="openingHours[<?= (int) $hours['openingHoursId'] ?>][openTime]"
+                                   type="time"
+                                   value="<?= $hours['openTime'] === null ? '' : htmlspecialchars(substr($hours['openTime'], 0, 5), ENT_QUOTES, 'UTF-8') ?>">
+                        </div>
+
+                        <div class="opening-hours-admin-field">
+                            <label for="hours-close-<?= (int) $hours['openingHoursId'] ?>">Closes at</label>
+                            <input id="hours-close-<?= (int) $hours['openingHoursId'] ?>"
+                                   name="openingHours[<?= (int) $hours['openingHoursId'] ?>][closeTime]"
+                                   type="time"
+                                   value="<?= $hours['closeTime'] === null ? '' : htmlspecialchars(substr($hours['closeTime'], 0, 5), ENT_QUOTES, 'UTF-8') ?>">
+                        </div>
                     </div>
-
-                    <div class="opening-hours-admin-field">
-                        <label for="hours-close-<?= (int) $hours['openingHoursId'] ?>">Closes at</label>
-                        <input id="hours-close-<?= (int) $hours['openingHoursId'] ?>"
-                               name="closeTime"
-                               type="time"
-                               value="<?= $hours['closeTime'] === null ? '' : htmlspecialchars(substr($hours['closeTime'], 0, 5), ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
-
-                    <button class="button" type="submit">Update</button>
-                </form>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+                <div class="opening-hours-admin-actions">
+                    <button class="button" type="submit">Update opening hours</button>
+                </div>
+            </form>
         </article>
         <p class="form-footer">Leave both times blank to mark a day as closed.</p>
     <?php endif; ?>

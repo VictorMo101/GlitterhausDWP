@@ -33,7 +33,6 @@ class AdminController {
             $action = $_POST['action'] ?? '';
             $aboutId = filter_input(INPUT_POST, 'aboutId', FILTER_VALIDATE_INT);
             $contactInfoId = filter_input(INPUT_POST, 'contactInfoId', FILTER_VALIDATE_INT);
-            $openingHoursId = filter_input(INPUT_POST, 'openingHoursId', FILTER_VALIDATE_INT);
             $uploadedContactLogoPath = null;
             $title = trim($_POST['title'] ?? '');
             $content = trim($_POST['content'] ?? '');
@@ -41,9 +40,6 @@ class AdminController {
             $address = is_string($_POST['address'] ?? null) ? trim($_POST['address']) : '';
             $phoneNumber = is_string($_POST['phoneNumber'] ?? null) ? trim($_POST['phoneNumber']) : '';
             $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
-            $openTimeInput = is_string($_POST['openTime'] ?? null) ? trim($_POST['openTime']) : '';
-            $closeTimeInput = is_string($_POST['closeTime'] ?? null) ? trim($_POST['closeTime']) : '';
-
             try {
                 if ($action === 'create') {
                     if ($title === '' || $content === '' || $displayOrder === false || $displayOrder === null) {
@@ -101,25 +97,46 @@ class AdminController {
                     }
                     $_SESSION['admin_about_message'] = 'Contact information updated successfully.';
                 } elseif ($action === 'opening_hours_update') {
-                    if (($openTimeInput === '') !== ($closeTimeInput === '')) {
-                        throw new InvalidArgumentException('Enter both opening and closing times, or leave both blank for closed.');
-                    }
-                    if ($openTimeInput !== ''
-                        && (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $openTimeInput)
-                            || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $closeTimeInput))) {
-                        throw new InvalidArgumentException('Enter valid opening and closing times.');
+                    $submittedHours = $_POST['openingHours'] ?? null;
+                    if (!is_array($submittedHours) || $submittedHours === []) {
+                        throw new InvalidArgumentException('Submit opening and closing times.');
                     }
 
-                    $openTime = $openTimeInput === '' ? null : $openTimeInput;
-                    $closeTime = $closeTimeInput === '' ? null : $closeTimeInput;
-                    if (!$openingHoursId || $openingHoursId < 1) {
-                        throw new InvalidArgumentException('A valid opening-hours record is required.');
+                    $updates = [];
+                    foreach ($submittedHours as $submittedId => $times) {
+                        $openingHoursId = filter_var((string) $submittedId, FILTER_VALIDATE_INT);
+                        if ($openingHoursId === false || $openingHoursId < 1
+                            || !is_array($times)
+                            || !is_string($times['openTime'] ?? null)
+                            || !is_string($times['closeTime'] ?? null)) {
+                            throw new InvalidArgumentException('Submit valid opening-hours records.');
+                        }
+
+                        $openTimeInput = trim($times['openTime']);
+                        $closeTimeInput = trim($times['closeTime']);
+                        if (($openTimeInput === '') !== ($closeTimeInput === '')) {
+                            throw new InvalidArgumentException('Enter both opening and closing times, or leave both blank for closed.');
+                        }
+                        if ($openTimeInput !== ''
+                            && (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $openTimeInput)
+                                || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $closeTimeInput))) {
+                            throw new InvalidArgumentException('Enter valid opening and closing times.');
+                        }
+
+                        $updates[] = [
+                            'openingHoursId' => $openingHoursId,
+                            'openTime' => $openTimeInput === '' ? null : $openTimeInput,
+                            'closeTime' => $closeTimeInput === '' ? null : $closeTimeInput
+                        ];
                     }
-                    $this->admin['about']->updateOpeningHours(
-                        $openingHoursId,
-                        $openTime,
-                        $closeTime
-                    );
+
+                    foreach ($updates as $update) {
+                        $this->admin['about']->updateOpeningHours(
+                            $update['openingHoursId'],
+                            $update['openTime'],
+                            $update['closeTime']
+                        );
+                    }
                     $_SESSION['admin_about_message'] = 'Opening hours updated successfully.';
                 } else {
                     throw new InvalidArgumentException('Unknown action.');

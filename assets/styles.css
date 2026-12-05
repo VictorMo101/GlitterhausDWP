@@ -695,13 +695,18 @@ select:focus {
     height: 5.5rem;
 }
 
+form:not(.site-nav form).opening-hours-admin-form {
+    gap: 0;
+}
+
 .opening-hours-admin-card {
     gap: 0;
     padding: 0.75rem;
 }
 
-form:not(.site-nav form).opening-hours-admin-row {
-    grid-template-columns: minmax(8rem, 0.7fr) repeat(2, minmax(8rem, 1fr)) auto;
+.opening-hours-admin-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.7fr) repeat(2, minmax(8rem, 1fr));
     align-items: end;
     gap: 0;
     padding: 0.25rem 0;
@@ -729,8 +734,13 @@ form:not(.site-nav form).opening-hours-admin-row {
     font-size: 1rem;
 }
 
-.opening-hours-admin-row .button {
-    align-self: end;
+.opening-hours-admin-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+}
+
+.opening-hours-admin-actions .button {
     padding: 0.5rem 0.65rem;
     font-size: 0.8rem;
 }
@@ -740,12 +750,8 @@ form:not(.site-nav form).opening-hours-admin-row {
         grid-template-columns: 1fr;
     }
 
-    form:not(.site-nav form).opening-hours-admin-row {
+    .opening-hours-admin-row {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .opening-hours-admin-row .button {
-        grid-column: 2;
     }
 }
 
