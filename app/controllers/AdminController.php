@@ -1,9 +1,13 @@
 <?php
+require_once __DIR__ . '/../helpers/ImageUploader.php';
+
 class AdminController {
     private $admin;
+    private $imageUploader;
 
     public function __construct($admin) {
         $this->admin = $admin;
+        $this->imageUploader = new ImageUploader(dirname(__DIR__, 2));
     }
 
     public function admin() {
@@ -28,10 +32,14 @@ class AdminController {
 
             $action = $_POST['action'] ?? '';
             $aboutId = filter_input(INPUT_POST, 'aboutId', FILTER_VALIDATE_INT);
+            $contactInfoId = filter_input(INPUT_POST, 'contactInfoId', FILTER_VALIDATE_INT);
+            $uploadedContactLogoPath = null;
             $title = trim($_POST['title'] ?? '');
             $content = trim($_POST['content'] ?? '');
             $displayOrder = filter_input(INPUT_POST, 'displayOrder', FILTER_VALIDATE_INT);
-
+            $address = is_string($_POST['address'] ?? null) ? trim($_POST['address']) : '';
+            $phoneNumber = is_string($_POST['phoneNumber'] ?? null) ? trim($_POST['phoneNumber']) : '';
+            $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
             try {
                 if ($action === 'create') {
                     if ($title === '' || $content === '' || $displayOrder === false || $displayOrder === null) {
@@ -51,19 +59,111 @@ class AdminController {
                     }
                     $this->admin['about']->deleteSection($aboutId);
                     $_SESSION['admin_about_message'] = 'Section deleted successfully.';
+                } elseif ($action === 'contact_update') {
+                    if ($address === '' || $phoneNumber === '' || $email === '') {
+                        throw new InvalidArgumentException('Address, phone, and email are required.');
+                    }
+                    if (mb_strlen($address) > 255 || mb_strlen($phoneNumber) > 20
+                        || mb_strlen($email) > 100) {
+                        throw new InvalidArgumentException('Contact information exceeds a field length limit.');
+                    }
+                    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        throw new InvalidArgumentException('Enter a valid email address.');
+                    }
+                    if (!$contactInfoId || $contactInfoId < 1) {
+                        throw new InvalidArgumentException('A valid contact record is required.');
+                    }
+                    $existingContactInfo = $this->admin['about']->getContactInfo();
+                    if (!$existingContactInfo
+                        || (int) $existingContactInfo['contactInfoId'] !== $contactInfoId) {
+                        throw new InvalidArgumentException('A valid contact record is required.');
+                    }
+
+                    $uploadedContactLogoPath = $this->imageUploader->store('logoFile', 'contact-info');
+                    $logoKey = $uploadedContactLogoPath ?? $existingContactInfo['logoKey'];
+                    if (mb_strlen($logoKey) > 255) {
+                        throw new InvalidArgumentException('The logo path exceeds its maximum length.');
+                    }
+                    $this->admin['about']->updateContactInfo(
+                        $contactInfoId,
+                        $address,
+                        $phoneNumber,
+                        $email,
+                        $logoKey
+                    );
+                    $uploadedContactLogoPath = null;
+                    if ($logoKey !== $existingContactInfo['logoKey']) {
+                        $this->imageUploader->delete($existingContactInfo['logoKey']);
+                    }
+                    $_SESSION['admin_about_message'] = 'Contact information updated successfully.';
+                } elseif ($action === 'opening_hours_update') {
+                    $submittedHours = $_POST['openingHours'] ?? null;
+                    if (!is_array($submittedHours) || $submittedHours === []) {
+                        throw new InvalidArgumentException('Submit opening and closing times.');
+                    }
+
+                    $updates = [];
+                    foreach ($submittedHours as $submittedId => $times) {
+                        $openingHoursId = filter_var((string) $submittedId, FILTER_VALIDATE_INT);
+                        if ($openingHoursId === false || $openingHoursId < 1
+                            || !is_array($times)
+                            || !is_string($times['openTime'] ?? null)
+                            || !is_string($times['closeTime'] ?? null)) {
+                            throw new InvalidArgumentException('Submit valid opening-hours records.');
+                        }
+
+                        $openTimeInput = trim($times['openTime']);
+                        $closeTimeInput = trim($times['closeTime']);
+                        if (($openTimeInput === '') !== ($closeTimeInput === '')) {
+                            throw new InvalidArgumentException('Enter both opening and closing times, or leave both blank for closed.');
+                        }
+                        if ($openTimeInput !== ''
+                            && (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $openTimeInput)
+                                || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $closeTimeInput))) {
+                            throw new InvalidArgumentException('Enter valid opening and closing times.');
+                        }
+
+                        $updates[] = [
+                            'openingHoursId' => $openingHoursId,
+                            'openTime' => $openTimeInput === '' ? null : $openTimeInput,
+                            'closeTime' => $closeTimeInput === '' ? null : $closeTimeInput
+                        ];
+                    }
+
+                    foreach ($updates as $update) {
+                        $this->admin['about']->updateOpeningHours(
+                            $update['openingHoursId'],
+                            $update['openTime'],
+                            $update['closeTime']
+                        );
+                    }
+                    $_SESSION['admin_about_message'] = 'Opening hours updated successfully.';
                 } else {
                     throw new InvalidArgumentException('Unknown action.');
                 }
-            } catch (InvalidArgumentException | PDOException $exception) {
+            } catch (InvalidArgumentException | RuntimeException $exception) {
+                if ($uploadedContactLogoPath !== null) {
+                    $this->imageUploader->delete($uploadedContactLogoPath);
+                }
+
+                if ($exception instanceof RuntimeException && !($exception instanceof PDOException)) {
+                    error_log('Contact logo upload failed: ' . $exception->getMessage());
+                }
                 $_SESSION['admin_about_message'] = $exception instanceof PDOException
-                    ? 'The section could not be saved. Please try again.'
-                    : $exception->getMessage();
+                    ? ($exception->getCode() === '23000'
+                        ? 'A record already exists for that day.'
+                        : 'The requested information could not be saved. Please try again.')
+                    : ($exception instanceof RuntimeException
+                        ? 'The logo image could not be uploaded. Please try again.'
+                        : $exception->getMessage());
             }
 
             redirect_to('index.php?page=adminAbout');
         }
 
         $sections = $this->admin['about']->getSections();
+        $contactInfo = $this->admin['about']->getContactInfo();
+        $openingHours = $this->admin['about']->getOpeningHours();
         $adminAboutMessage = $_SESSION['admin_about_message'] ?? null;
         unset($_SESSION['admin_about_message']);
         require_once __DIR__ . "/../views/admin/adminAbout.php";
@@ -93,7 +193,7 @@ class AdminController {
                     }
 
                     $this->admin['news']->deleteArticle($newsId);
-                    $this->deleteUploadedNewsImage($article['newsImage']);
+                    $this->imageUploader->delete($article['newsImage']);
                     $_SESSION['admin_news_message'] = 'News article deleted successfully.';
                 } elseif ($action === 'create' || $action === 'update') {
                     $title = is_string($_POST['title'] ?? null) ? trim($_POST['title']) : '';
@@ -116,7 +216,7 @@ class AdminController {
                     }
 
                     $removeImage = ($_POST['removeNewsImage'] ?? '') === '1';
-                    $uploadedImagePath = $this->storeNewsImage('newsImageFile');
+                    $uploadedImagePath = $this->imageUploader->store('newsImageFile', 'news');
                     $image = $uploadedImagePath
                         ?? ($removeImage ? null : ($existingArticle['newsImage'] ?? null));
 
@@ -128,7 +228,7 @@ class AdminController {
                         $this->admin['news']->updateArticle($newsId, $title, $content, $author, $image);
                         $uploadedImagePath = null;
                         if ($existingArticle['newsImage'] !== $image) {
-                            $this->deleteUploadedNewsImage($existingArticle['newsImage']);
+                            $this->imageUploader->delete($existingArticle['newsImage']);
                         }
                         $_SESSION['admin_news_message'] = 'News article updated successfully.';
                     }
@@ -137,7 +237,7 @@ class AdminController {
                 }
             } catch (InvalidArgumentException | PDOException | RuntimeException $exception) {
                 if ($uploadedImagePath !== null) {
-                    $this->deleteUploadedNewsImage($uploadedImagePath);
+                    $this->imageUploader->delete($uploadedImagePath);
                 }
 
                 if ($exception instanceof RuntimeException && !($exception instanceof PDOException)) {
@@ -159,83 +259,4 @@ class AdminController {
         require_once __DIR__ . "/../views/admin/adminNews.php";
     }
 
-    private function storeNewsImage($fieldName) {
-        if (!isset($_FILES[$fieldName])) {
-            return null;
-        }
-
-        $upload = $_FILES[$fieldName];
-        if (!is_array($upload)
-            || !isset($upload['error'], $upload['tmp_name'], $upload['size'])
-            || !is_int($upload['error'])
-            || !is_string($upload['tmp_name'])
-            || !is_int($upload['size'])) {
-            throw new InvalidArgumentException('The uploaded image is invalid.');
-        }
-
-        if ($upload['error'] === UPLOAD_ERR_NO_FILE) {
-            return null;
-        }
-        if ($upload['error'] !== UPLOAD_ERR_OK) {
-            throw new InvalidArgumentException('The image upload failed. Please choose another file.');
-        }
-
-        $maxFileSize = 5 * 1024 * 1024;
-        if ($upload['size'] <= 0 || $upload['size'] > $maxFileSize) {
-            throw new InvalidArgumentException('Images must be no larger than 5 MB.');
-        }
-        if (!is_uploaded_file($upload['tmp_name'])) {
-            throw new InvalidArgumentException('The uploaded image is invalid.');
-        }
-
-        $fileInfo = finfo_open(FILEINFO_MIME_TYPE);
-        if ($fileInfo === false) {
-            throw new RuntimeException('Unable to initialize image type validation.');
-        }
-        $mimeType = finfo_file($fileInfo, $upload['tmp_name']);
-        finfo_close($fileInfo);
-
-        $extensionsByMimeType = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/gif' => 'gif',
-            'image/webp' => 'webp'
-        ];
-        $imageInfo = getimagesize($upload['tmp_name']);
-        if ($imageInfo === false
-            || !isset($extensionsByMimeType[$mimeType])
-            || $imageInfo['mime'] !== $mimeType) {
-            throw new InvalidArgumentException('Upload a valid JPEG, PNG, GIF, or WebP image.');
-        }
-
-        $relativeDirectory = 'assets/uploads/news';
-        $uploadDirectory = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR
-            . 'assets' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'news';
-        if (!is_dir($uploadDirectory)
-            && !mkdir($uploadDirectory, 0755, true)
-            && !is_dir($uploadDirectory)) {
-            throw new RuntimeException('Unable to create the news image directory.');
-        }
-
-        $fileName = bin2hex(random_bytes(16)) . '.' . $extensionsByMimeType[$mimeType];
-        $destination = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
-        if (!move_uploaded_file($upload['tmp_name'], $destination)) {
-            throw new RuntimeException('Unable to store the uploaded news image.');
-        }
-
-        return $relativeDirectory . '/' . $fileName;
-    }
-
-    private function deleteUploadedNewsImage($imagePath) {
-        if (!is_string($imagePath)
-            || !preg_match('#^assets/uploads/news/[a-f0-9]{32}\.(jpg|png|gif|webp)$#', $imagePath)) {
-            return;
-        }
-
-        $filePath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR
-            . str_replace('/', DIRECTORY_SEPARATOR, $imagePath);
-        if (is_file($filePath) && !unlink($filePath)) {
-            error_log('Unable to remove uploaded news image: ' . $filePath);
-        }
-    }
 }

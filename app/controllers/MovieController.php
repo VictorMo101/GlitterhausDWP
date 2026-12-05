@@ -28,6 +28,7 @@ class MovieController {
             exit;
         }
 
+        $genres = $this->movie->getGenresByMovieId($movieId);
         $screenings = $this->movie->getScreeningsByMovieId($movieId);
         require __DIR__ . '/../views/movieDetails.php';
     }

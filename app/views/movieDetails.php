@@ -19,6 +19,9 @@ require __DIR__ . '/partials/header.php';
             · Rated <?= htmlspecialchars($movie['ageRating'], ENT_QUOTES, 'UTF-8') ?>
         <?php endif; ?>
         </p>
+        <?php if (!empty($genres)): ?>
+            <p class="movie-meta">Genres: <?= htmlspecialchars(implode(', ', $genres), ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
         <div class="description">
             <h2>About the movie</h2>
             <p><?= htmlspecialchars($movie['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
