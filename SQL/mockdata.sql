@@ -761,8 +761,9 @@ UPDATE openingHours SET openTime = '08:00:00', closeTime = '19:00:00' WHERE dayO
 UPDATE openingHours SET openTime = '10:00:00', closeTime = '15:00:00' WHERE dayOfTheWeek = 'Saturday';
 -- Sunday left NULL = closed
 
--- CONTACT INFO
-INSERT INTO contactInfo (address, phoneNumber, email, logoKey)
+
+-- COMPANY INFO
+INSERT INTO companyInfo (address, phoneNumber, email, logoKey)
 VALUES
 (
     'Algade 12, 9440 Aabybro, Denmark',

@@ -173,8 +173,8 @@ VALUES
 ('Saturday'),
 ('Sunday');
 
-CREATE TABLE contactInfo (
-    contactInfoId INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE companyInfo (
+    companyInfoId INT AUTO_INCREMENT PRIMARY KEY,
     address VARCHAR(255) NOT NULL,
     phoneNumber VARCHAR(20) NOT NULL,
     email VARCHAR(100) NOT NULL,
