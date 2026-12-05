@@ -13,7 +13,7 @@ require __DIR__ . '/../partials/header.php';
 
 <section class="admin-about-section contact-info-admin-section">
     <h2>Contact information</h2>
-    <?php if (!empty($contactInfo)): ?>
+    <?php if (!empty($companyInfo)): ?>
         <article class="about-admin-card contact-admin-card">
             <form action="index.php?page=adminAbout"
                   method="post"
@@ -21,14 +21,14 @@ require __DIR__ . '/../partials/header.php';
                   class="about-admin-form">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="action" value="contact_update">
-                <input type="hidden" name="contactInfoId" value="<?= (int) $contactInfo['contactInfoId'] ?>">
+                <input type="hidden" name="companyInfoId" value="<?= (int) $companyInfo['companyInfoId'] ?>">
 
                 <label for="contact-address">Address</label>
                 <input id="contact-address"
                        name="address"
                        type="text"
                        maxlength="255"
-                       value="<?= htmlspecialchars($contactInfo['address'], ENT_QUOTES, 'UTF-8') ?>"
+                       value="<?= htmlspecialchars($companyInfo['address'], ENT_QUOTES, 'UTF-8') ?>"
                        required>
 
                 <label for="contact-phone">Phone</label>
@@ -36,7 +36,7 @@ require __DIR__ . '/../partials/header.php';
                        name="phoneNumber"
                        type="tel"
                        maxlength="20"
-                       value="<?= htmlspecialchars($contactInfo['phoneNumber'], ENT_QUOTES, 'UTF-8') ?>"
+                       value="<?= htmlspecialchars($companyInfo['phoneNumber'], ENT_QUOTES, 'UTF-8') ?>"
                        required>
 
                 <label for="contact-email">Email</label>
@@ -44,12 +44,12 @@ require __DIR__ . '/../partials/header.php';
                        name="email"
                        type="email"
                        maxlength="100"
-                       value="<?= htmlspecialchars($contactInfo['email'], ENT_QUOTES, 'UTF-8') ?>"
+                       value="<?= htmlspecialchars($companyInfo['email'], ENT_QUOTES, 'UTF-8') ?>"
                        required>
 
                 <p class="contact-admin-logo-label">Current logo</p>
                 <img class="contact-admin-logo"
-                     src="<?= htmlspecialchars($contactInfo['logoKey'], ENT_QUOTES, 'UTF-8') ?>"
+                     src="<?= htmlspecialchars($companyInfo['logoKey'], ENT_QUOTES, 'UTF-8') ?>"
                      alt="Current Glitterhaus Cinema logo">
 
                 <label for="contact-logo-file">Upload a new logo (optional, max 5 MB)</label>

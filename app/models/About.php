@@ -16,10 +16,10 @@ class About {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getContactInfo() {
-        $query = "SELECT contactInfoId, address, phoneNumber, email, logoKey
-                  FROM contactInfo
-                  ORDER BY contactInfoId
+    public function getcompanyInfo() {
+        $query = "SELECT companyInfoId, address, phoneNumber, email, logoKey
+                  FROM companyInfo
+                  ORDER BY companyInfoId
                   LIMIT 1";
         $statement = $this->connection->query($query);
 
@@ -35,14 +35,14 @@ class About {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function updateContactInfo($contactInfoId, $address, $phoneNumber, $email, $logoKey) {
-        $query = "UPDATE contactInfo
+    public function updatecompanyInfo($companyInfoId, $address, $phoneNumber, $email, $logoKey) {
+        $query = "UPDATE companyInfo
                   SET address = :address, phoneNumber = :phoneNumber,
                       email = :email, logoKey = :logoKey
-                  WHERE contactInfoId = :contactInfoId";
+                  WHERE companyInfoId = :companyInfoId";
         $statement = $this->connection->prepare($query);
         $statement->execute([
-            ':contactInfoId' => $contactInfoId,
+            ':companyInfoId' => $companyInfoId,
             ':address' => $address,
             ':phoneNumber' => $phoneNumber,
             ':email' => $email,

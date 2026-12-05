@@ -32,7 +32,7 @@ class AdminController {
 
             $action = $_POST['action'] ?? '';
             $aboutId = filter_input(INPUT_POST, 'aboutId', FILTER_VALIDATE_INT);
-            $contactInfoId = filter_input(INPUT_POST, 'contactInfoId', FILTER_VALIDATE_INT);
+            $companyInfoId = filter_input(INPUT_POST, 'companyInfoId', FILTER_VALIDATE_INT);
             $uploadedContactLogoPath = null;
             $title = trim($_POST['title'] ?? '');
             $content = trim($_POST['content'] ?? '');
@@ -70,30 +70,30 @@ class AdminController {
                     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                         throw new InvalidArgumentException('Enter a valid email address.');
                     }
-                    if (!$contactInfoId || $contactInfoId < 1) {
+                    if (!$companyInfoId || $companyInfoId < 1) {
                         throw new InvalidArgumentException('A valid contact record is required.');
                     }
-                    $existingContactInfo = $this->admin['about']->getContactInfo();
-                    if (!$existingContactInfo
-                        || (int) $existingContactInfo['contactInfoId'] !== $contactInfoId) {
+                    $existingcompanyInfo = $this->admin['about']->getcompanyInfo();
+                    if (!$existingcompanyInfo
+                        || (int) $existingcompanyInfo['companyInfoId'] !== $companyInfoId) {
                         throw new InvalidArgumentException('A valid contact record is required.');
                     }
 
                     $uploadedContactLogoPath = $this->imageUploader->store('logoFile', 'contact-info');
-                    $logoKey = $uploadedContactLogoPath ?? $existingContactInfo['logoKey'];
+                    $logoKey = $uploadedContactLogoPath ?? $existingcompanyInfo['logoKey'];
                     if (mb_strlen($logoKey) > 255) {
                         throw new InvalidArgumentException('The logo path exceeds its maximum length.');
                     }
-                    $this->admin['about']->updateContactInfo(
-                        $contactInfoId,
+                    $this->admin['about']->updatecompanyInfo(
+                        $companyInfoId,
                         $address,
                         $phoneNumber,
                         $email,
                         $logoKey
                     );
                     $uploadedContactLogoPath = null;
-                    if ($logoKey !== $existingContactInfo['logoKey']) {
-                        $this->imageUploader->delete($existingContactInfo['logoKey']);
+                    if ($logoKey !== $existingcompanyInfo['logoKey']) {
+                        $this->imageUploader->delete($existingcompanyInfo['logoKey']);
                     }
                     $_SESSION['admin_about_message'] = 'Contact information updated successfully.';
                 } elseif ($action === 'opening_hours_update') {
@@ -162,7 +162,7 @@ class AdminController {
         }
 
         $sections = $this->admin['about']->getSections();
-        $contactInfo = $this->admin['about']->getContactInfo();
+        $companyInfo = $this->admin['about']->getcompanyInfo();
         $openingHours = $this->admin['about']->getOpeningHours();
         $adminAboutMessage = $_SESSION['admin_about_message'] ?? null;
         unset($_SESSION['admin_about_message']);

@@ -9,23 +9,23 @@ require __DIR__ . '/partials/header.php';
 
 <section class="about-details" aria-label="Contact information and opening hours">
     <div class="about-details__column about-details__contact">
-        <?php if (!empty($contactInfo)): ?>
+        <?php if (!empty($companyInfo)): ?>
             <img class="about-details__logo"
-                 src="<?= htmlspecialchars($contactInfo['logoKey'], ENT_QUOTES, 'UTF-8') ?>"
+                 src="<?= htmlspecialchars($companyInfo['logoKey'], ENT_QUOTES, 'UTF-8') ?>"
                  alt="Glitterhaus Cinema logo">
             <table class="about-details__table">
                 <tbody>
                     <tr>
                         <th scope="row">Address</th>
-                        <td><?= htmlspecialchars($contactInfo['address'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($companyInfo['address'], ENT_QUOTES, 'UTF-8') ?></td>
                     </tr>
                     <tr>
                         <th scope="row">Phone</th>
-                        <td><a href="tel:<?= htmlspecialchars($contactInfo['phoneNumber'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($contactInfo['phoneNumber'], ENT_QUOTES, 'UTF-8') ?></a></td>
+                        <td><a href="tel:<?= htmlspecialchars($companyInfo['phoneNumber'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($companyInfo['phoneNumber'], ENT_QUOTES, 'UTF-8') ?></a></td>
                     </tr>
                     <tr>
                         <th scope="row">Email</th>
-                        <td><a href="mailto:<?= htmlspecialchars($contactInfo['email'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($contactInfo['email'], ENT_QUOTES, 'UTF-8') ?></a></td>
+                        <td><a href="mailto:<?= htmlspecialchars($companyInfo['email'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($companyInfo['email'], ENT_QUOTES, 'UTF-8') ?></a></td>
                     </tr>
                 </tbody>
             </table>
