@@ -712,3 +712,61 @@ INSERT INTO news (newsTitle, newsText, newsAuthor, newsImage, createdAt) VALUES
     'https://picsum.photos/seed/review/800/450',
     '2026-11-20 15:30:00'
 );
+
+-- NEWS
+INSERT INTO news (newsTitle, newsText, newsAuthor, newsImage, createdAt)
+VALUES
+(
+    'Grand Reopening This Weekend',
+    'After three months of renovations, we are thrilled to announce our grand reopening this Saturday. Come see the new interior, enjoy free samples, and meet the team. Doors open at 10:00 with a special welcome offer for the first 50 guests.',
+    'Anna Jensen',
+    'https://picsum.photos/seed/reopening/800/450',
+    '2026-11-02 09:15:00'
+),
+(
+    'New Seasonal Menu Is Here',
+    'Our winter menu has arrived, featuring locally sourced ingredients and a few old favorites with a twist. Try the roasted root vegetable bowl or the cinnamon bun of the month. Available while supplies last.',
+    'Mikkel Sørensen',
+    'https://picsum.photos/seed/menu/800/450',
+    '2026-11-10 12:30:00'
+),
+(
+    'Meet the Team: Behind the Counter',
+    'This month we sat down with our staff to learn what keeps them going. From early morning prep to late closing shifts, find out what makes our team special and what their favorite items are.',
+    'Camilla Holm',
+    'https://picsum.photos/seed/team/800/450',
+    '2026-11-18 14:00:00'
+),
+(
+    'Holiday Opening Hours Announced',
+    'The holidays are just around the corner and we have updated our opening hours accordingly. Please check the opening hours section of our website, and remember that pre-orders close on December 20th.',
+    'Anna Jensen',
+    'https://picsum.photos/seed/holiday/800/450',
+    '2026-11-25 08:45:00'
+),
+(
+    'Community Day Recap',
+    'Thank you to everyone who joined us for Community Day! We raised over 12,000 DKK for the local youth association. Photos from the event are now available in the gallery.',
+    'Lars Pedersen',
+    'https://picsum.photos/seed/community/800/450',
+    '2026-12-01 16:20:00'
+);
+
+-- OPENING HOURS (rows already inserted, so update them)
+UPDATE openingHours SET openTime = '08:00:00', closeTime = '17:00:00' WHERE dayOfTheWeek = 'Monday';
+UPDATE openingHours SET openTime = '08:00:00', closeTime = '17:00:00' WHERE dayOfTheWeek = 'Tuesday';
+UPDATE openingHours SET openTime = '08:00:00', closeTime = '17:00:00' WHERE dayOfTheWeek = 'Wednesday';
+UPDATE openingHours SET openTime = '08:00:00', closeTime = '19:00:00' WHERE dayOfTheWeek = 'Thursday';
+UPDATE openingHours SET openTime = '08:00:00', closeTime = '19:00:00' WHERE dayOfTheWeek = 'Friday';
+UPDATE openingHours SET openTime = '10:00:00', closeTime = '15:00:00' WHERE dayOfTheWeek = 'Saturday';
+-- Sunday left NULL = closed
+
+-- CONTACT INFO
+INSERT INTO contactInfo (address, phoneNumber, email, logoKey)
+VALUES
+(
+    'Algade 12, 9440 Aabybro, Denmark',
+    '+45 12 34 56 78',
+    'info@example.dk',
+    'https://picsum.photos/seed/logo/300/300'
+);
