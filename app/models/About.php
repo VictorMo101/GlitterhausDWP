@@ -16,6 +16,25 @@ class About {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getContactInfo() {
+        $query = "SELECT address, phoneNumber, email, logoKey
+                  FROM contactInfo
+                  ORDER BY contactInfoId
+                  LIMIT 1";
+        $statement = $this->connection->query($query);
+
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function getOpeningHours() {
+        $query = "SELECT dayOfTheWeek, openTime, closeTime
+                  FROM openingHours
+                  ORDER BY openingHoursId";
+        $statement = $this->connection->query($query);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function createSection($title, $content, $displayOrder) {
         $query = "INSERT INTO about (title, content, displayOrder)
                   VALUES (:title, :content, :displayOrder)";

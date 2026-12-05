@@ -9,6 +9,8 @@ class AboutController {
 
     public function about() {
         $sections = $this->about->getSections();
+        $contactInfo = $this->about->getContactInfo();
+        $openingHours = $this->about->getOpeningHours();
         require_once __DIR__ . "/../views/about.php";
     }
 }
