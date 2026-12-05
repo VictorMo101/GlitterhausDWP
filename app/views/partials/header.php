@@ -8,6 +8,7 @@ $pageTitle = $pageTitle ?? 'Glitterhaus Cinema';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#151313">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
+    <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
