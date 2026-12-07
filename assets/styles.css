@@ -841,6 +841,167 @@ form.news-delete-form {
     display: block;
 }
 
+.movie-admin-card {
+    margin-bottom: 0.85rem;
+    padding: 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+}
+
+.movie-admin-form {
+    max-width: none;
+    gap: 0.6rem;
+}
+
+.movie-admin-edit-grid {
+    display: grid;
+    grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.movie-admin-poster-column {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+}
+
+.movie-admin-poster {
+    width: 100%;
+}
+
+.movie-admin-poster--empty {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+
+.movie-admin-poster-column label {
+    margin: 0;
+}
+
+.movie-admin-poster-column input[type="file"],
+.movie-admin-field input[type="file"] {
+    width: 100%;
+    padding: 0.35rem;
+    font-size: 0.8rem;
+}
+
+.movie-admin-fields {
+    min-width: 0;
+}
+
+.movie-admin-summary h3 {
+    margin: 0 0 0.2rem;
+}
+
+.movie-admin-summary .movie-meta {
+    margin: 0 0 0.55rem;
+}
+
+.movie-admin-fields-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(7rem, 8rem) minmax(8rem, 10rem);
+    align-items: start;
+    gap: 0.4rem 0.75rem;
+}
+
+.movie-admin-create-extras {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 0.75rem;
+}
+
+.movie-admin-field {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 0.2rem;
+}
+
+.movie-admin-field label {
+    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+}
+
+.movie-admin-field input:not([type="submit"]),
+.movie-admin-field select,
+.movie-admin-field textarea {
+    padding: 0.45rem 0.55rem;
+    font-size: 0.9rem;
+    border: 1px solid var(--border);
+}
+
+.movie-admin-field textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    min-height: 4.5rem;
+    color: var(--ink);
+    background: var(--background);
+    font: inherit;
+    line-height: normal;
+    resize: vertical;
+}
+
+.movie-admin-field textarea:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+}
+
+.movie-admin-field--wide {
+    grid-column: 1 / -1;
+}
+
+.movie-genre-picker select {
+    max-width: 22rem;
+}
+
+.movie-selected-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.2rem;
+}
+
+.movie-genre-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.35rem 0.65rem;
+    color: var(--ink);
+    background: var(--surface-light);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.8rem;
+}
+
+.movie-genre-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.movie-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+}
+
+.movie-admin-actions form.movie-admin-action-form {
+    display: flex;
+    margin: 0;
+}
+
+.movie-admin-submit {
+    width: fit-content;
+}
+
 .button-danger {
     color: #fff;
     background: #9c2f2f;
@@ -849,6 +1010,30 @@ form.news-delete-form {
 .button-danger:hover {
     color: #fff;
     background: #b83b3b;
+}
+
+@media (max-width: 800px) {
+    .movie-admin-fields-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .movie-admin-create-extras {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .movie-admin-edit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .movie-admin-poster-column {
+        max-width: 9rem;
+    }
+
+    .movie-admin-fields-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .showtimes {

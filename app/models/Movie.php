@@ -56,4 +56,141 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getAllMovies() {
+        $query = "SELECT movies.movieId, movies.title, movies.description,
+                         movies.durationMinutes, movies.posterUrl, movies.ageRatingId,
+                         movies.isActive,
+                         ageRatings.rating AS ageRating
+                  FROM movies
+                  LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
+                  ORDER BY movies.title";
+        $statement = $this->connection->query($query);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getMovieById($movieId) {
+        $query = "SELECT movies.movieId, movies.title, movies.description,
+                         movies.durationMinutes, movies.posterUrl, movies.ageRatingId,
+                         movies.isActive, ageRatings.rating AS ageRating
+                  FROM movies
+                  LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
+                  WHERE movies.movieId = :movieId";
+        $statement = $this->connection->prepare($query);
+        $statement->execute(['movieId' => $movieId]);
+
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function createMovie($title, $description, $durationMinutes, $posterUrl, $ageRatingId, $isActive) {
+        $query = "INSERT INTO movies
+                      (title, description, durationMinutes, posterUrl, ageRatingId, isActive)
+                  VALUES
+                      (:title, :description, :durationMinutes, :posterUrl, :ageRatingId, :isActive)";
+        $statement = $this->connection->prepare($query);
+        $statement->execute([
+            'title' => $title,
+            'description' => $description,
+            'durationMinutes' => $durationMinutes,
+            'posterUrl' => $posterUrl,
+            'ageRatingId' => $ageRatingId,
+            'isActive' => $isActive
+        ]);
+
+        return (int) $this->connection->lastInsertId();
+    }
+
+    public function updateMovie($movieId, $title, $description, $durationMinutes, $posterUrl, $ageRatingId, $isActive) {
+        $query = "UPDATE movies
+                  SET title = :title, description = :description,
+                      durationMinutes = :durationMinutes, posterUrl = :posterUrl,
+                      ageRatingId = :ageRatingId, isActive = :isActive
+                  WHERE movieId = :movieId";
+        $statement = $this->connection->prepare($query);
+        $statement->execute([
+            'movieId' => $movieId,
+            'title' => $title,
+            'description' => $description,
+            'durationMinutes' => $durationMinutes,
+            'posterUrl' => $posterUrl,
+            'ageRatingId' => $ageRatingId,
+            'isActive' => $isActive
+        ]);
+    }
+
+    public function deleteMovie($movieId) {
+        $query = "DELETE FROM movies WHERE movieId = :movieId";
+        $statement = $this->connection->prepare($query);
+        $statement->execute(['movieId' => $movieId]);
+    }
+
+    public function setActive($movieId, $isActive) {
+        $query = "UPDATE movies SET isActive = :isActive WHERE movieId = :movieId";
+        $statement = $this->connection->prepare($query);
+        $statement->execute([
+            'movieId' => $movieId,
+            'isActive' => $isActive
+        ]);
+    }
+
+    public function getAgeRatings() {
+        $query = "SELECT ageRatingId, rating
+                  FROM ageRatings
+                  ORDER BY rating";
+        $statement = $this->connection->query($query);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getAllGenres() {
+        $query = "SELECT genreId, genreName
+                  FROM genres
+                  ORDER BY genreName";
+        $statement = $this->connection->query($query);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getGenreIdsByMovieId($movieId) {
+        $query = "SELECT genreId
+                  FROM movieGenres
+                  WHERE movieId = :movieId
+                  ORDER BY genreId";
+        $statement = $this->connection->prepare($query);
+        $statement->execute(['movieId' => $movieId]);
+
+        return $statement->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function replaceGenres($movieId, $genreIds) {
+        $genreIds = array_values(array_unique(array_map('intval', $genreIds)));
+        $this->connection->beginTransaction();
+
+        try {
+            $deleteStatement = $this->connection->prepare(
+                'DELETE FROM movieGenres WHERE movieId = :movieId'
+            );
+            $deleteStatement->execute(['movieId' => $movieId]);
+
+            $insertStatement = $this->connection->prepare(
+                'INSERT INTO movieGenres (movieId, genreId)
+                 VALUES (:movieId, :genreId)'
+            );
+            foreach ($genreIds as $genreId) {
+                $insertStatement->execute([
+                    'movieId' => $movieId,
+                    'genreId' => $genreId
+                ]);
+            }
+
+            $this->connection->commit();
+        } catch (PDOException $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
 }
