@@ -3,11 +3,11 @@ require_once __DIR__ . '/BaseAdminController.php';
 require_once __DIR__ . '/../../helpers/ImageUploader.php';
 
 class AdminCompanyInfoController extends BaseAdminController {
-    private $about;
+    private $companyInfo;
     private $imageUploader;
 
-    public function __construct($about) {
-        $this->about = $about;
+    public function __construct($companyInfo) {
+        $this->companyInfo = $companyInfo;
         $this->imageUploader = new ImageUploader(dirname(__DIR__, 3));
     }
 
@@ -43,7 +43,7 @@ class AdminCompanyInfoController extends BaseAdminController {
             if (!$companyInfoId || $companyInfoId < 1) {
                 throw new InvalidArgumentException('A valid contact record is required.');
             }
-            $existingCompanyInfo = $this->about->getCompanyInfo();
+            $existingCompanyInfo = $this->companyInfo->getCompanyInfo();
             if (!$existingCompanyInfo
                 || (int) $existingCompanyInfo['companyInfoId'] !== $companyInfoId) {
                 throw new InvalidArgumentException('A valid contact record is required.');
@@ -54,7 +54,7 @@ class AdminCompanyInfoController extends BaseAdminController {
             if (mb_strlen($logoKey) > 255) {
                 throw new InvalidArgumentException('The logo path exceeds its maximum length.');
             }
-            $this->about->updateCompanyInfo(
+            $this->companyInfo->update(
                 $companyInfoId,
                 $address,
                 $phoneNumber,

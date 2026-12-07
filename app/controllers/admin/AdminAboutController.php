@@ -3,9 +3,13 @@ require_once __DIR__ . '/BaseAdminController.php';
 
 class AdminAboutController extends BaseAdminController {
     private $about;
+    private $companyInfo;
+    private $openingHours;
 
-    public function __construct($about) {
+    public function __construct($about, $companyInfo, $openingHours) {
         $this->about = $about;
+        $this->companyInfo = $companyInfo;
+        $this->openingHours = $openingHours;
     }
 
     public function adminAbout() {
@@ -62,8 +66,8 @@ class AdminAboutController extends BaseAdminController {
         }
 
         $sections = $this->about->getSections();
-        $companyInfo = $this->about->getCompanyInfo();
-        $openingHours = $this->about->getOpeningHours();
+        $companyInfo = $this->companyInfo->getCompanyInfo();
+        $openingHours = $this->openingHours->getOpeningHours();
         $adminAboutMessages = [];
         foreach (['admin_about_message', 'admin_company_info_message', 'admin_opening_hours_message'] as $flashKey) {
             $message = $this->pullFlash($flashKey);

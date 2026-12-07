@@ -16,52 +16,6 @@ class About {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getCompanyInfo() {
-        $query = "SELECT companyInfoId, address, phoneNumber, email, logoKey
-                  FROM companyInfo
-                  ORDER BY companyInfoId
-                  LIMIT 1";
-        $statement = $this->connection->query($query);
-
-        return $statement->fetch(PDO::FETCH_ASSOC);
-    }
-
-    public function getOpeningHours() {
-        $query = "SELECT openingHoursId, dayOfTheWeek, openTime, closeTime
-                  FROM openingHours
-                  ORDER BY openingHoursId";
-        $statement = $this->connection->query($query);
-
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function updateCompanyInfo($companyInfoId, $address, $phoneNumber, $email, $logoKey) {
-        $query = "UPDATE companyInfo
-                  SET address = :address, phoneNumber = :phoneNumber,
-                      email = :email, logoKey = :logoKey
-                  WHERE companyInfoId = :companyInfoId";
-        $statement = $this->connection->prepare($query);
-        $statement->execute([
-            ':companyInfoId' => $companyInfoId,
-            ':address' => $address,
-            ':phoneNumber' => $phoneNumber,
-            ':email' => $email,
-            ':logoKey' => $logoKey
-        ]);
-    }
-
-    public function updateOpeningHours($openingHoursId, $openTime, $closeTime) {
-        $query = "UPDATE openingHours
-                  SET openTime = :openTime, closeTime = :closeTime
-                  WHERE openingHoursId = :openingHoursId";
-        $statement = $this->connection->prepare($query);
-        $statement->execute([
-            ':openingHoursId' => $openingHoursId,
-            ':openTime' => $openTime,
-            ':closeTime' => $closeTime
-        ]);
-    }
-
     public function createSection($title, $content, $displayOrder) {
         $query = "INSERT INTO about (title, content, displayOrder)
                   VALUES (:title, :content, :displayOrder)";

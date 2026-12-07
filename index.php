@@ -6,6 +6,8 @@ require_once __DIR__ . "/app/models/User.php";
 require_once __DIR__ . "/app/models/Movie.php";
 require_once __DIR__ . "/app/models/Booking.php";
 require_once __DIR__ . "/app/models/About.php";
+require_once __DIR__ . "/app/models/CompanyInfo.php";
+require_once __DIR__ . "/app/models/OpeningHours.php";
 require_once __DIR__ . "/app/models/News.php";
 require_once __DIR__ . "/app/controllers/AuthController.php";
 require_once __DIR__ . "/app/controllers/MovieController.php";
@@ -18,18 +20,16 @@ require_once __DIR__ . "/app/controllers/admin/AdminOpeningHoursController.php";
 require_once __DIR__ . "/app/controllers/admin/AdminNewsController.php";
 require_once __DIR__ . "/app/controllers/NewsController.php";
 
-$about = new AboutController(new About($connection));
+$about = new AboutController(new About($connection), new CompanyInfo($connection), new OpeningHours($connection));
 $auth = new AuthController(new User($connection));
 $movies = new MovieController(new Movie($connection), new News($connection), new About($connection));
 $bookings = new BookingController(new Booking($connection));
 $news = new NewsController(new News($connection));
-$adminAboutModel = new About($connection);
-$adminNewsModel = new News($connection);
-$adminDashboard = new AdminDashboardController();
-$adminAbout = new AdminAboutController($adminAboutModel);
-$adminCompanyInfo = new AdminCompanyInfoController($adminAboutModel);
-$adminOpeningHours = new AdminOpeningHoursController($adminAboutModel);
-$adminNews = new AdminNewsController($adminNewsModel);
+$adminDashboard = new AdminDashboardController(); //doesnt use a model so no connection needed
+$adminAbout = new AdminAboutController(new About($connection), new CompanyInfo($connection), new OpeningHours($connection));
+$adminCompanyInfo = new AdminCompanyInfoController(new CompanyInfo($connection));
+$adminOpeningHours = new AdminOpeningHoursController(new OpeningHours($connection));
+$adminNews = new AdminNewsController(new News($connection));
 
 $routes = [
     'about' => [$about, 'about'],
