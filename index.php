@@ -19,6 +19,7 @@ require_once __DIR__ . "/app/controllers/admin/AdminCompanyInfoController.php";
 require_once __DIR__ . "/app/controllers/admin/AdminOpeningHoursController.php";
 require_once __DIR__ . "/app/controllers/admin/AdminNewsController.php";
 require_once __DIR__ . "/app/controllers/NewsController.php";
+require_once __DIR__ . "/app/controllers/admin/AdminMovieController.php";
 
 $about = new AboutController(new About($connection), new CompanyInfo($connection), new OpeningHours($connection));
 $auth = new AuthController(new User($connection));
@@ -30,6 +31,7 @@ $adminAbout = new AdminAboutController(new About($connection), new CompanyInfo($
 $adminCompanyInfo = new AdminCompanyInfoController(new CompanyInfo($connection));
 $adminOpeningHours = new AdminOpeningHoursController(new OpeningHours($connection));
 $adminNews = new AdminNewsController(new News($connection));
+$adminMovie = new AdminMovieController(new Movie($connection));
 
 $routes = [
     'about' => [$about, 'about'],
@@ -47,6 +49,7 @@ $routes = [
     'adminCompanyInfo' => [$adminCompanyInfo, 'update'],
     'adminOpeningHours' => [$adminOpeningHours, 'update'],
     'adminNews' => [$adminNews, 'adminNews'],
+    'adminMovie' => [$adminMovie, 'adminMovie'],
 ];
 $page = $_GET['page'] ?? 'home';
 
