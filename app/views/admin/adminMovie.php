@@ -243,6 +243,158 @@ require __DIR__ . '/../partials/header.php';
                         </button>
                     </form>
                 </div>
+
+                <details class="movie-screenings">
+                    <summary>Manage screenings</summary>
+                    <h3>Schedule screenings</h3>
+                    <?php if (!empty($movie['isActive'])): ?>
+                        <form action="index.php?page=adminMovie"
+                              method="post"
+                              class="screening-schedule-form">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="action" value="scheduleScreenings">
+                            <input type="hidden" name="movieId" value="<?= (int) $movie['movieId'] ?>">
+
+                            <div class="screening-schedule-grid">
+                                <div class="screening-field">
+                                    <label for="screening-start-date-<?= (int) $movie['movieId'] ?>">Start date</label>
+                                    <input id="screening-start-date-<?= (int) $movie['movieId'] ?>"
+                                           name="startDate"
+                                           type="date"
+                                           value="<?= htmlspecialchars(date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>"
+                                           required>
+                                </div>
+
+                                <fieldset class="screening-choice-group">
+                                    <legend>Schedule length</legend>
+                                    <div class="screening-pills">
+                                        <?php foreach ([1, 2, 3] as $weeks): ?>
+                                            <label class="screening-pill">
+                                                <input id="screening-weeks-<?= (int) $movie['movieId'] ?>-<?= $weeks ?>"
+                                                       name="weeks"
+                                                       type="radio"
+                                                       value="<?= $weeks ?>"
+                                                       <?= $weeks === 1 ? 'checked' : '' ?>
+                                                       required>
+                                                <span><?= $weeks ?> <?= $weeks === 1 ? 'week' : 'weeks' ?></span>
+                                            </label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="screening-choice-group screening-choice-group--wide">
+                                    <legend>Weekdays</legend>
+                                    <div class="screening-pills">
+                                        <?php foreach ([
+                                            1 => 'Mon',
+                                            2 => 'Tue',
+                                            3 => 'Wed',
+                                            4 => 'Thu',
+                                            5 => 'Fri',
+                                            6 => 'Sat',
+                                            7 => 'Sun'
+                                        ] as $weekday => $weekdayName): ?>
+                                            <label class="screening-pill">
+                                                <input id="screening-weekday-<?= (int) $movie['movieId'] ?>-<?= $weekday ?>"
+                                                       name="weekdays[]"
+                                                       type="checkbox"
+                                                       value="<?= $weekday ?>"
+                                                       <?= $weekday <= 5 ? 'checked' : '' ?>>
+                                                <span><?= htmlspecialchars($weekdayName, ENT_QUOTES, 'UTF-8') ?></span>
+                                            </label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="screening-choice-group">
+                                    <legend>Showings per day</legend>
+                                    <div class="screening-pills">
+                                        <?php for ($showings = 1; $showings <= count($screeningSlots); $showings++): ?>
+                                            <label class="screening-pill">
+                                                <input id="screening-showings-<?= (int) $movie['movieId'] ?>-<?= $showings ?>"
+                                                       name="showingsPerDay"
+                                                       type="radio"
+                                                       value="<?= $showings ?>"
+                                                       <?= $showings === 1 ? 'checked' : '' ?>
+                                                       required>
+                                                <span><?= $showings ?></span>
+                                            </label>
+                                        <?php endfor; ?>
+                                    </div>
+                                </fieldset>
+
+                                <div class="screening-field">
+                                    <label for="screening-auditorium-type-<?= (int) $movie['movieId'] ?>">Auditorium type</label>
+                                    <select id="screening-auditorium-type-<?= (int) $movie['movieId'] ?>"
+                                            name="auditoriumTypeId"
+                                            required>
+                                        <option value="">Select a type</option>
+                                        <?php foreach ($auditoriumTypes as $auditoriumType): ?>
+                                            <option value="<?= (int) $auditoriumType['auditoriumTypeId'] ?>">
+                                                <?= htmlspecialchars($auditoriumType['auditoriumTypeName'], ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="screening-field">
+                                    <label for="screening-ticket-price-<?= (int) $movie['movieId'] ?>">Ticket price</label>
+                                    <input id="screening-ticket-price-<?= (int) $movie['movieId'] ?>"
+                                           name="ticketPrice"
+                                           type="number"
+                                           min="0.01"
+                                           max="999999.99"
+                                           step="0.01"
+                                           value="10.00"
+                                           required>
+                                </div>
+                            </div>
+
+                            <p class="screening-slot-note">
+                                Available start times: <?= htmlspecialchars(implode(', ', $screeningSlots), ENT_QUOTES, 'UTF-8') ?>
+                            </p>
+                            <button class="button" type="submit">Schedule screenings</button>
+                        </form>
+                    <?php else: ?>
+                        <p class="empty-state">Activate this movie to schedule screenings.</p>
+                    <?php endif; ?>
+
+                    <div class="upcoming-screenings">
+                        <h4>Upcoming screenings</h4>
+                        <?php if (empty($movie['screenings'])): ?>
+                            <p class="empty-state">No upcoming screenings.</p>
+                        <?php else: ?>
+                            <div class="screening-list">
+                                <?php foreach ($movie['screenings'] as $screening): ?>
+                                    <?php
+                                    $screeningStart = new DateTimeImmutable($screening['startsAt']);
+                                    $screeningEnd = new DateTimeImmutable($screening['endsAt']);
+                                    ?>
+                                    <article class="screening-row">
+                                        <div class="screening-row-details">
+                                            <time datetime="<?= htmlspecialchars($screening['startsAt'], ENT_QUOTES, 'UTF-8') ?>">
+                                                <?= htmlspecialchars($screeningStart->format('D, M j, Y'), ENT_QUOTES, 'UTF-8') ?>
+                                                · <?= htmlspecialchars($screeningStart->format('H:i'), ENT_QUOTES, 'UTF-8') ?>
+                                                – <?= htmlspecialchars($screeningEnd->format('H:i'), ENT_QUOTES, 'UTF-8') ?>
+                                            </time>
+                                            <span><?= htmlspecialchars($screening['auditoriumName'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            <span><?= (int) $screening['bookingCount'] ?> bookings</span>
+                                        </div>
+
+                                        <form action="index.php?page=adminMovie"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this screening?');">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                                            <input type="hidden" name="action" value="deleteScreening">
+                                            <input type="hidden" name="screeningId" value="<?= (int) $screening['screeningId'] ?>">
+                                            <button class="button button-danger" type="submit">Delete</button>
+                                        </form>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </details>
             </article>
         <?php endforeach; ?>
     <?php endif; ?>

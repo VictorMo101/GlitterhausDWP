@@ -1,5 +1,8 @@
 <?php
 
+const SCREENING_SLOTS = ['14:00', '17:00', '20:00'];
+const SCREENING_BUFFER_MINUTES = 15;
+
 class Movie {
     private $connection;
 

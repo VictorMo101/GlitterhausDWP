@@ -4,6 +4,7 @@ require_once __DIR__ . "/app/config/connection.php";
 require_once __DIR__ . "/app/helpers/functions.php";
 require_once __DIR__ . "/app/models/User.php";
 require_once __DIR__ . "/app/models/Movie.php";
+require_once __DIR__ . "/app/models/Screening.php";
 require_once __DIR__ . "/app/models/Booking.php";
 require_once __DIR__ . "/app/models/About.php";
 require_once __DIR__ . "/app/models/CompanyInfo.php";
@@ -31,7 +32,7 @@ $adminAbout = new AdminAboutController(new About($connection), new CompanyInfo($
 $adminCompanyInfo = new AdminCompanyInfoController(new CompanyInfo($connection));
 $adminOpeningHours = new AdminOpeningHoursController(new OpeningHours($connection));
 $adminNews = new AdminNewsController(new News($connection));
-$adminMovie = new AdminMovieController(new Movie($connection));
+$adminMovie = new AdminMovieController(new Movie($connection), new Screening($connection));
 
 $routes = [
     'about' => [$about, 'about'],

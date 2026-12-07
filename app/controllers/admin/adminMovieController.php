@@ -4,10 +4,12 @@ require_once __DIR__ . '/../../helpers/ImageUploader.php';
 
 class AdminMovieController extends BaseAdminController {
     private $movie;
+    private $screening;
     private $imageUploader;
 
-        public function __construct($movie) {
+    public function __construct($movie, $screening) {
         $this->movie = $movie;
+        $this->screening = $screening;
         $this->imageUploader = new ImageUploader(dirname(__DIR__, 3));
     }
 
@@ -43,6 +45,114 @@ class AdminMovieController extends BaseAdminController {
                         'admin_movie_message',
                         $isActive === 1 ? 'Movie activated successfully.' : 'Movie deactivated successfully.'
                     );
+                } elseif ($action === 'scheduleScreenings') {
+                    $movie = $movieId ? $this->movie->getMovieById($movieId) : false;
+                    if (!$movie || (int) $movie['isActive'] !== 1) {
+                        throw new InvalidArgumentException('Select an active movie.');
+                    }
+
+                    $startDateValue = is_string($_POST['startDate'] ?? null)
+                        ? trim($_POST['startDate'])
+                        : '';
+                    $startDate = DateTimeImmutable::createFromFormat('!Y-m-d', $startDateValue);
+                    $dateErrors = DateTimeImmutable::getLastErrors();
+                    if (!$startDate || $startDate->format('Y-m-d') !== $startDateValue
+                        || ($dateErrors !== false
+                            && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))) {
+                        throw new InvalidArgumentException('Enter a valid start date.');
+                    }
+                    if ($startDate < new DateTimeImmutable('today')) {
+                        throw new InvalidArgumentException('The start date cannot be in the past.');
+                    }
+
+                    $weeks = filter_var($_POST['weeks'] ?? null, FILTER_VALIDATE_INT);
+                    if ($weeks === false || !in_array($weeks, [1, 2, 3], true)) {
+                        throw new InvalidArgumentException('Select a schedule length of 1, 2, or 3 weeks.');
+                    }
+
+                    $weekdays = $_POST['weekdays'] ?? null;
+                    if (!is_array($weekdays) || $weekdays === []) {
+                        throw new InvalidArgumentException('Select at least one weekday.');
+                    }
+                    $selectedWeekdays = [];
+                    foreach ($weekdays as $weekday) {
+                        $weekday = filter_var($weekday, FILTER_VALIDATE_INT);
+                        if ($weekday === false || $weekday < 1 || $weekday > 7) {
+                            throw new InvalidArgumentException('Select valid weekdays.');
+                        }
+                        $selectedWeekdays[$weekday] = true;
+                    }
+
+                    $showingsPerDay = filter_var($_POST['showingsPerDay'] ?? null, FILTER_VALIDATE_INT);
+                    if ($showingsPerDay === false
+                        || $showingsPerDay < 1
+                        || $showingsPerDay > count(SCREENING_SLOTS)) {
+                        throw new InvalidArgumentException('Select a valid number of showings per day.');
+                    }
+
+                    $auditoriumTypeId = filter_var($_POST['auditoriumTypeId'] ?? null, FILTER_VALIDATE_INT);
+                    $auditoriumTypes = $this->screening->getAuditoriumTypes();
+                    $auditoriumTypeIds = array_map(
+                        'intval',
+                        array_column($auditoriumTypes, 'auditoriumTypeId')
+                    );
+                    if ($auditoriumTypeId === false
+                        || !in_array($auditoriumTypeId, $auditoriumTypeIds, true)) {
+                        throw new InvalidArgumentException('Select a valid auditorium type.');
+                    }
+
+                    $ticketPrice = is_string($_POST['ticketPrice'] ?? null)
+                        ? trim($_POST['ticketPrice'])
+                        : '';
+                    if (!preg_match('/^\d+(?:\.\d{1,2})?$/D', $ticketPrice)
+                        || (float) $ticketPrice <= 0
+                        || (float) $ticketPrice > 999999.99) {
+                        throw new InvalidArgumentException('Enter a positive ticket price with no more than two decimal places.');
+                    }
+
+                    $now = new DateTimeImmutable();
+                    $scheduleEnd = $startDate->modify('+' . ($weeks * 7) . ' days');
+                    $candidateStarts = [];
+                    for ($date = $startDate; $date < $scheduleEnd; $date = $date->modify('+1 day')) {
+                        if (!isset($selectedWeekdays[(int) $date->format('N')])) {
+                            continue;
+                        }
+
+                        foreach (array_slice(SCREENING_SLOTS, 0, $showingsPerDay) as $slot) {
+                            $candidate = new DateTimeImmutable($date->format('Y-m-d') . ' ' . $slot);
+                            if ($candidate >= $now) {
+                                $candidateStarts[] = $candidate->format('Y-m-d H:i:s');
+                            }
+                        }
+                    }
+
+                    $scheduleResult = $this->screening->autoSchedule(
+                        $movieId,
+                        $auditoriumTypeId,
+                        $candidateStarts,
+                        $ticketPrice
+                    );
+                    if ($scheduleResult['created'] === 0) {
+                        throw new InvalidArgumentException('No screenings could be created because no rooms were free.');
+                    }
+
+                    $message = 'Created ' . $scheduleResult['created'] . ' screenings.';
+                    if ($scheduleResult['skipped'] !== []) {
+                        $skippedStarts = array_slice($scheduleResult['skipped'], 0, 10);
+                        $message .= ' Skipped ' . count($scheduleResult['skipped'])
+                            . ' because no room was free: ' . implode(', ', $skippedStarts);
+                        if (count($scheduleResult['skipped']) > 10) {
+                            $message .= '...';
+                        }
+                    }
+                    $this->flash('admin_movie_message', $message);
+                } elseif ($action === 'deleteScreening') {
+                    $screeningId = filter_input(INPUT_POST, 'screeningId', FILTER_VALIDATE_INT);
+                    if (!$screeningId || !$this->screening->deleteScreening($screeningId)) {
+                        throw new InvalidArgumentException('A valid screening is required.');
+                    }
+
+                    $this->flash('admin_movie_message', 'Screening deleted successfully.');
                 } elseif ($action === 'create' || $action === 'update') {
                     $title = is_string($_POST['title'] ?? null) ? trim($_POST['title']) : '';
                     $description = is_string($_POST['description'] ?? null)
@@ -141,9 +251,11 @@ class AdminMovieController extends BaseAdminController {
                 $this->flash(
                     'admin_movie_message',
                     $exception instanceof PDOException
-                        ? ($action === 'delete' && $exception->getCode() === '23000'
-                            ? 'This movie has screenings or bookings and cannot be deleted. Deactivate it instead.'
-                            : 'The movie could not be processed. Please try again.')
+                        ? ($action === 'deleteScreening' && $exception->getCode() === '23000'
+                            ? 'This screening has bookings and cannot be deleted.'
+                            : ($action === 'delete' && $exception->getCode() === '23000'
+                                ? 'This movie has screenings or bookings and cannot be deleted. Deactivate it instead.'
+                                : 'The movie could not be processed. Please try again.'))
                         : ($exception instanceof RuntimeException
                             ? 'The poster image could not be uploaded. Please try again.'
                             : $exception->getMessage())
@@ -156,8 +268,11 @@ class AdminMovieController extends BaseAdminController {
         $movies = $this->movie->getAllMovies();
         $ageRatings = $this->movie->getAgeRatings();
         $genres = $this->movie->getAllGenres();
+        $auditoriumTypes = $this->screening->getAuditoriumTypes();
+        $screeningSlots = SCREENING_SLOTS;
         foreach ($movies as &$movie) {
             $movie['genreIds'] = $this->movie->getGenreIdsByMovieId($movie['movieId']);
+            $movie['screenings'] = $this->screening->getUpcomingByMovieId($movie['movieId']);
         }
         unset($movie);
         $adminMovieMessage = $this->pullFlash('admin_movie_message');
