@@ -18,7 +18,8 @@ $pageTitle = $pageTitle ?? 'Glitterhaus Cinema';
         <nav class="site-nav">
             <a href="index.php?page=home">Home</a>
             <a href="index.php?page=about">About</a>
-            <a href="index.php?page=newsOverview">news</a>
+            <a href="index.php?page=newsOverview">News</a>
+            <a href="index.php?page=contact">Support</a>
         <?php if (logged_in()): ?>
             <a href="index.php?page=bookings">My bookings</a>
             <span>Welcome, <?= htmlspecialchars($_SESSION['user'], ENT_QUOTES, 'UTF-8') ?></span>
