@@ -77,6 +77,104 @@ require __DIR__ . '/../partials/header.php';
             </div>
         </div>
 
+        <h3>Initial screenings</h3>
+        <div class="screening-schedule-grid">
+            <div class="screening-field">
+                <label for="create-screening-start-date">Start date</label>
+                <input id="create-screening-start-date"
+                       name="startDate"
+                       type="date"
+                       min="<?= htmlspecialchars(date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>"
+                       value="<?= htmlspecialchars((new DateTimeImmutable('tomorrow'))->format('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>"
+                       required>
+            </div>
+
+            <fieldset class="screening-choice-group">
+                <legend>Schedule length</legend>
+                <div class="screening-pills">
+                    <?php foreach ([1, 2, 3] as $weeks): ?>
+                        <label class="screening-pill">
+                            <input id="create-screening-weeks-<?= $weeks ?>"
+                                   name="weeks"
+                                   type="radio"
+                                   value="<?= $weeks ?>"
+                                   <?= $weeks === 1 ? 'checked' : '' ?>
+                                   required>
+                            <span><?= $weeks ?> <?= $weeks === 1 ? 'week' : 'weeks' ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
+
+            <fieldset class="screening-choice-group screening-choice-group--wide">
+                <legend>Weekdays</legend>
+                <div class="screening-pills">
+                    <?php foreach ([
+                        1 => 'Mon',
+                        2 => 'Tue',
+                        3 => 'Wed',
+                        4 => 'Thu',
+                        5 => 'Fri',
+                        6 => 'Sat',
+                        7 => 'Sun'
+                    ] as $weekday => $weekdayName): ?>
+                        <label class="screening-pill">
+                            <input id="create-screening-weekday-<?= $weekday ?>"
+                                   name="weekdays[]"
+                                   type="checkbox"
+                                   value="<?= $weekday ?>"
+                                   <?= $weekday <= 5 ? 'checked' : '' ?>>
+                            <span><?= htmlspecialchars($weekdayName, ENT_QUOTES, 'UTF-8') ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
+
+            <fieldset class="screening-choice-group">
+                <legend>Showings per day</legend>
+                <div class="screening-pills">
+                    <?php for ($showings = 1; $showings <= count($screeningSlots); $showings++): ?>
+                        <label class="screening-pill">
+                            <input id="create-screening-showings-<?= $showings ?>"
+                                   name="showingsPerDay"
+                                   type="radio"
+                                   value="<?= $showings ?>"
+                                   <?= $showings === 1 ? 'checked' : '' ?>
+                                   required>
+                            <span><?= $showings ?></span>
+                        </label>
+                    <?php endfor; ?>
+                </div>
+            </fieldset>
+
+            <div class="screening-field">
+                <label for="create-screening-auditorium-type">Auditorium type</label>
+                <select id="create-screening-auditorium-type" name="auditoriumTypeId" required>
+                    <option value="">Select a type</option>
+                    <?php foreach ($auditoriumTypes as $auditoriumType): ?>
+                        <option value="<?= (int) $auditoriumType['auditoriumTypeId'] ?>">
+                            <?= htmlspecialchars($auditoriumType['auditoriumTypeName'], ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="screening-field">
+                <label for="create-screening-ticket-price">Ticket price</label>
+                <input id="create-screening-ticket-price"
+                       name="ticketPrice"
+                       type="number"
+                       min="0.01"
+                       max="999999.99"
+                       step="0.01"
+                       value="10.00"
+                       required>
+            </div>
+        </div>
+        <p class="screening-slot-note">
+            Available start times: <?= htmlspecialchars(implode(', ', $screeningSlots), ENT_QUOTES, 'UTF-8') ?>
+        </p>
+
         <button class="button movie-admin-submit" type="submit">Add movie</button>
     </form>
 </section>

@@ -51,101 +51,8 @@ class AdminMovieController extends BaseAdminController {
                         throw new InvalidArgumentException('Select an active movie.');
                     }
 
-                    $startDateValue = is_string($_POST['startDate'] ?? null)
-                        ? trim($_POST['startDate'])
-                        : '';
-                    $startDate = DateTimeImmutable::createFromFormat('!Y-m-d', $startDateValue);
-                    $dateErrors = DateTimeImmutable::getLastErrors();
-                    if (!$startDate || $startDate->format('Y-m-d') !== $startDateValue
-                        || ($dateErrors !== false
-                            && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))) {
-                        throw new InvalidArgumentException('Enter a valid start date.');
-                    }
-                    if ($startDate < new DateTimeImmutable('today')) {
-                        throw new InvalidArgumentException('The start date cannot be in the past.');
-                    }
-
-                    $weeks = filter_var($_POST['weeks'] ?? null, FILTER_VALIDATE_INT);
-                    if ($weeks === false || !in_array($weeks, [1, 2, 3], true)) {
-                        throw new InvalidArgumentException('Select a schedule length of 1, 2, or 3 weeks.');
-                    }
-
-                    $weekdays = $_POST['weekdays'] ?? null;
-                    if (!is_array($weekdays) || $weekdays === []) {
-                        throw new InvalidArgumentException('Select at least one weekday.');
-                    }
-                    $selectedWeekdays = [];
-                    foreach ($weekdays as $weekday) {
-                        $weekday = filter_var($weekday, FILTER_VALIDATE_INT);
-                        if ($weekday === false || $weekday < 1 || $weekday > 7) {
-                            throw new InvalidArgumentException('Select valid weekdays.');
-                        }
-                        $selectedWeekdays[$weekday] = true;
-                    }
-
-                    $showingsPerDay = filter_var($_POST['showingsPerDay'] ?? null, FILTER_VALIDATE_INT);
-                    if ($showingsPerDay === false
-                        || $showingsPerDay < 1
-                        || $showingsPerDay > count(SCREENING_SLOTS)) {
-                        throw new InvalidArgumentException('Select a valid number of showings per day.');
-                    }
-
-                    $auditoriumTypeId = filter_var($_POST['auditoriumTypeId'] ?? null, FILTER_VALIDATE_INT);
-                    $auditoriumTypes = $this->screening->getAuditoriumTypes();
-                    $auditoriumTypeIds = array_map(
-                        'intval',
-                        array_column($auditoriumTypes, 'auditoriumTypeId')
-                    );
-                    if ($auditoriumTypeId === false
-                        || !in_array($auditoriumTypeId, $auditoriumTypeIds, true)) {
-                        throw new InvalidArgumentException('Select a valid auditorium type.');
-                    }
-
-                    $ticketPrice = is_string($_POST['ticketPrice'] ?? null)
-                        ? trim($_POST['ticketPrice'])
-                        : '';
-                    if (!preg_match('/^\d+(?:\.\d{1,2})?$/D', $ticketPrice)
-                        || (float) $ticketPrice <= 0
-                        || (float) $ticketPrice > 999999.99) {
-                        throw new InvalidArgumentException('Enter a positive ticket price with no more than two decimal places.');
-                    }
-
-                    $now = new DateTimeImmutable();
-                    $scheduleEnd = $startDate->modify('+' . ($weeks * 7) . ' days');
-                    $candidateStarts = [];
-                    for ($date = $startDate; $date < $scheduleEnd; $date = $date->modify('+1 day')) {
-                        if (!isset($selectedWeekdays[(int) $date->format('N')])) {
-                            continue;
-                        }
-
-                        foreach (array_slice(SCREENING_SLOTS, 0, $showingsPerDay) as $slot) {
-                            $candidate = new DateTimeImmutable($date->format('Y-m-d') . ' ' . $slot);
-                            if ($candidate >= $now) {
-                                $candidateStarts[] = $candidate->format('Y-m-d H:i:s');
-                            }
-                        }
-                    }
-
-                    $scheduleResult = $this->screening->autoSchedule(
-                        $movieId,
-                        $auditoriumTypeId,
-                        $candidateStarts,
-                        $ticketPrice
-                    );
-                    if ($scheduleResult['created'] === 0) {
-                        throw new InvalidArgumentException('No screenings could be created because no rooms were free.');
-                    }
-
-                    $message = 'Created ' . $scheduleResult['created'] . ' screenings.';
-                    if ($scheduleResult['skipped'] !== []) {
-                        $skippedStarts = array_slice($scheduleResult['skipped'], 0, 10);
-                        $message .= ' Skipped ' . count($scheduleResult['skipped'])
-                            . ' because no room was free: ' . implode(', ', $skippedStarts);
-                        if (count($scheduleResult['skipped']) > 10) {
-                            $message .= '...';
-                        }
-                    }
-                    $this->flash('admin_movie_message', $message);
+                    $schedule = $this->getScreeningScheduleFromPost();
+                    $this->flash('admin_movie_message', $this->scheduleMovie($movieId, $schedule));
                 } elseif ($action === 'deleteScreening') {
                     $screeningId = filter_input(INPUT_POST, 'screeningId', FILTER_VALIDATE_INT);
                     if (!$screeningId || !$this->screening->deleteScreening($screeningId)) {
@@ -194,6 +101,10 @@ class AdminMovieController extends BaseAdminController {
                         $validatedGenreIds[] = $genreId;
                     }
 
+                    $schedule = $action === 'create'
+                        ? $this->getScreeningScheduleFromPost()
+                        : null;
+
                     $existingMovie = false;
                     if ($action === 'update') {
                         $existingMovie = $movieId ? $this->movie->getMovieById($movieId) : false;
@@ -217,9 +128,26 @@ class AdminMovieController extends BaseAdminController {
                             $ageRatingId,
                             1
                         );
-                        $this->movie->replaceGenres($newMovieId, $validatedGenreIds);
+                        try {
+                            $this->movie->replaceGenres($newMovieId, $validatedGenreIds);
+                            $screeningMessage = $this->scheduleMovie($newMovieId, $schedule);
+                        } catch (InvalidArgumentException | PDOException $exception) {
+                            try {
+                                $this->movie->deleteMovie($newMovieId);
+                            } catch (PDOException $cleanupException) {
+                                error_log(
+                                    'Failed to remove a new movie after screening setup failed: '
+                                    . $cleanupException->getMessage()
+                                );
+                                throw $cleanupException;
+                            }
+                            throw $exception;
+                        }
                         $uploadedPosterPath = null;
-                        $this->flash('admin_movie_message', 'Movie added successfully.');
+                        $this->flash(
+                            'admin_movie_message',
+                            'Movie added successfully. ' . $screeningMessage
+                        );
                     } else {
                         $this->movie->updateMovie(
                             $movieId,
@@ -278,5 +206,116 @@ class AdminMovieController extends BaseAdminController {
         $adminMovieMessage = $this->pullFlash('admin_movie_message');
 
         require __DIR__ . '/../../views/admin/adminMovie.php';
+    }
+
+    private function getScreeningScheduleFromPost() {
+        $startDateValue = is_string($_POST['startDate'] ?? null)
+            ? trim($_POST['startDate'])
+            : '';
+        $startDate = DateTimeImmutable::createFromFormat('!Y-m-d', $startDateValue);
+        $dateErrors = DateTimeImmutable::getLastErrors();
+        if (!$startDate || $startDate->format('Y-m-d') !== $startDateValue
+            || ($dateErrors !== false
+                && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))) {
+            throw new InvalidArgumentException('Enter a valid start date.');
+        }
+        if ($startDate < new DateTimeImmutable('today')) {
+            throw new InvalidArgumentException('The start date cannot be in the past.');
+        }
+
+        $weeks = filter_var($_POST['weeks'] ?? null, FILTER_VALIDATE_INT);
+        if ($weeks === false || !in_array($weeks, [1, 2, 3], true)) {
+            throw new InvalidArgumentException('Select a schedule length of 1, 2, or 3 weeks.');
+        }
+
+        $weekdays = $_POST['weekdays'] ?? null;
+        if (!is_array($weekdays) || $weekdays === []) {
+            throw new InvalidArgumentException('Select at least one weekday.');
+        }
+        $selectedWeekdays = [];
+        foreach ($weekdays as $weekday) {
+            $weekday = filter_var($weekday, FILTER_VALIDATE_INT);
+            if ($weekday === false || $weekday < 1 || $weekday > 7) {
+                throw new InvalidArgumentException('Select valid weekdays.');
+            }
+            $selectedWeekdays[$weekday] = true;
+        }
+
+        $showingsPerDay = filter_var($_POST['showingsPerDay'] ?? null, FILTER_VALIDATE_INT);
+        if ($showingsPerDay === false
+            || $showingsPerDay < 1
+            || $showingsPerDay > count(SCREENING_SLOTS)) {
+            throw new InvalidArgumentException('Select a valid number of showings per day.');
+        }
+
+        $auditoriumTypeId = filter_var($_POST['auditoriumTypeId'] ?? null, FILTER_VALIDATE_INT);
+        $auditoriumTypes = $this->screening->getAuditoriumTypes();
+        $auditoriumTypeIds = array_map(
+            'intval',
+            array_column($auditoriumTypes, 'auditoriumTypeId')
+        );
+        if ($auditoriumTypeId === false
+            || !in_array($auditoriumTypeId, $auditoriumTypeIds, true)) {
+            throw new InvalidArgumentException('Select a valid auditorium type.');
+        }
+
+        $ticketPrice = is_string($_POST['ticketPrice'] ?? null)
+            ? trim($_POST['ticketPrice'])
+            : '';
+        if (!preg_match('/^\d+(?:\.\d{1,2})?$/D', $ticketPrice)
+            || (float) $ticketPrice <= 0
+            || (float) $ticketPrice > 999999.99) {
+            throw new InvalidArgumentException('Enter a positive ticket price with no more than two decimal places.');
+        }
+
+        $now = new DateTimeImmutable();
+        $scheduleEnd = $startDate->modify('+' . ($weeks * 7) . ' days');
+        $candidateStarts = [];
+        for ($date = $startDate; $date < $scheduleEnd; $date = $date->modify('+1 day')) {
+            if (!isset($selectedWeekdays[(int) $date->format('N')])) {
+                continue;
+            }
+
+            foreach (array_slice(SCREENING_SLOTS, 0, $showingsPerDay) as $slot) {
+                $candidate = new DateTimeImmutable($date->format('Y-m-d') . ' ' . $slot);
+                if ($candidate >= $now) {
+                    $candidateStarts[] = $candidate->format('Y-m-d H:i:s');
+                }
+            }
+        }
+
+        if ($candidateStarts === []) {
+            throw new InvalidArgumentException('The selected schedule has no future showings.');
+        }
+
+        return [
+            'auditoriumTypeId' => $auditoriumTypeId,
+            'candidateStarts' => $candidateStarts,
+            'ticketPrice' => $ticketPrice
+        ];
+    }
+
+    private function scheduleMovie($movieId, array $schedule) {
+        $scheduleResult = $this->screening->autoSchedule(
+            $movieId,
+            $schedule['auditoriumTypeId'],
+            $schedule['candidateStarts'],
+            $schedule['ticketPrice']
+        );
+        if ($scheduleResult['created'] === 0) {
+            throw new InvalidArgumentException('No screenings could be created because no rooms were free.');
+        }
+
+        $message = 'Created ' . $scheduleResult['created'] . ' screenings.';
+        if ($scheduleResult['skipped'] !== []) {
+            $skippedStarts = array_slice($scheduleResult['skipped'], 0, 10);
+            $message .= ' Skipped ' . count($scheduleResult['skipped'])
+                . ' because no room was free: ' . implode(', ', $skippedStarts);
+            if (count($scheduleResult['skipped']) > 10) {
+                $message .= '...';
+            }
+        }
+
+        return $message;
     }
 }

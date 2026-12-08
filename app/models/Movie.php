@@ -16,7 +16,7 @@ class Movie {
                   FROM movies
                   LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
                   WHERE movies.isActive = 1
-                  ORDER BY movies.title";
+                  ORDER BY movies.createdAt DESC, movies.movieId DESC";
         $statement = $this->connection->query($query);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
@@ -66,7 +66,7 @@ class Movie {
                          ageRatings.rating AS ageRating
                   FROM movies
                   LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
-                  ORDER BY movies.title";
+                  ORDER BY movies.createdAt DESC, movies.movieId DESC";
         $statement = $this->connection->query($query);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
