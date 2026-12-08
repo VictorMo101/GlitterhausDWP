@@ -5,10 +5,10 @@ class AboutController {
     private $companyInfo;
     private $openingHours;
 
-    public function __construct($about) {
+    public function __construct($about, $companyInfo, $openingHours) {
         $this->about = $about;
-        $this->companyInfo = $about->getCompanyInfo();
-        $this->openingHours = $about->getOpeningHours();
+        $this->companyInfo = $companyInfo->getCompanyInfo();
+        $this->openingHours = $openingHours->getOpeningHours();
         $GLOBALS['footercompanyInfo'] = $this->companyInfo;
         $GLOBALS['footerOpeningHours'] = $this->openingHours;
     }

@@ -2,10 +2,10 @@
 require_once __DIR__ . '/BaseAdminController.php';
 
 class AdminOpeningHoursController extends BaseAdminController {
-    private $about;
+    private $openingHours;
 
-    public function __construct($about) {
-        $this->about = $about;
+    public function __construct($openingHours) {
+        $this->openingHours = $openingHours;
     }
 
     public function update() {
@@ -55,7 +55,7 @@ class AdminOpeningHoursController extends BaseAdminController {
             }
 
             foreach ($updates as $update) {
-                $this->about->updateOpeningHours(
+                $this->openingHours->update(
                     $update['openingHoursId'],
                     $update['openTime'],
                     $update['closeTime']
