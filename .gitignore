@@ -1,4 +1,5 @@
 # Database credentials
 /app/config/constants.php
 /assets/uploads/
+/vendor/
 

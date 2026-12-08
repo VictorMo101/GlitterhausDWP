@@ -1571,6 +1571,10 @@ form.news-delete-form {
     font-size: 0.9rem;
 }
 
+.booking-invoice-link {
+    margin-top: 1.25rem;
+}
+
 .booking-seat-card {
     display: block;
     max-width: 760px;

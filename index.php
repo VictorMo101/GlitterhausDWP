@@ -2,6 +2,7 @@
 require_once __DIR__ . "/app/config/session.php";
 require_once __DIR__ . "/app/config/connection.php";
 require_once __DIR__ . "/app/helpers/functions.php";
+require_once __DIR__ . "/vendor/autoload.php";
 require_once __DIR__ . "/app/helpers/Mailer.php";
 require_once __DIR__ . "/app/models/User.php";
 require_once __DIR__ . "/app/models/Movie.php";
@@ -45,6 +46,7 @@ $routes = [
     'movieDetails' => [$movies, 'movieDetails'],
     'movieBooking' => [$bookings, 'movieBooking'],
     'bookings' => [$bookings, 'index'],
+    'bookingInvoice' => [$bookings, 'invoice'],
     'login' => [$auth, 'login'],
     'register' => [$auth, 'register'],
     'logout' => [$auth, 'logout'],
