@@ -36,6 +36,52 @@ class Booking {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getInvoiceForUser($bookingId, $userId) {
+        $bookingStatement = $this->connection->prepare(
+            "SELECT bookings.bookingId, bookings.createdAt, bookings.totalPrice,
+                    users.username AS customerName, users.email AS customerEmail,
+                    movies.title, screenings.startsAt, auditoriums.name AS auditoriumName,
+                    (
+                        SELECT address
+                        FROM companyInfo
+                        ORDER BY companyInfoId
+                        LIMIT 1
+                    ) AS cinemaAddress
+             FROM bookings
+             INNER JOIN users ON users.userId = bookings.userId
+             INNER JOIN screenings ON screenings.screeningId = bookings.screeningId
+             INNER JOIN movies ON movies.movieId = screenings.movieId
+             INNER JOIN auditoriums ON auditoriums.auditoriumId = screenings.auditoriumId
+             WHERE bookings.bookingId = :bookingId
+               AND bookings.userId = :userId
+             LIMIT 1"
+        );
+        $bookingStatement->execute([
+            'bookingId' => $bookingId,
+            'userId' => $userId
+        ]);
+        $booking = $bookingStatement->fetch(PDO::FETCH_ASSOC);
+
+        if (!$booking) {
+            return false;
+        }
+
+        $seatStatement = $this->connection->prepare(
+            "SELECT seats.rowLabel, seats.seatNumber, bookingSeats.priceAtBooking
+             FROM bookingSeats
+             INNER JOIN seats ON seats.seatId = bookingSeats.seatId
+                 AND seats.auditoriumId = bookingSeats.auditoriumId
+             WHERE bookingSeats.bookingId = :bookingId
+             ORDER BY seats.rowLabel, seats.seatNumber"
+        );
+        $seatStatement->execute(['bookingId' => $bookingId]);
+
+        return [
+            'booking' => $booking,
+            'seats' => $seatStatement->fetchAll(PDO::FETCH_ASSOC)
+        ];
+    }
+
     public function getScreeningSeats($screeningId) {
         $query = "SELECT screenings.screeningId, screenings.movieId, screenings.startsAt,
                          screenings.endsAt, screenings.ticketPrice,

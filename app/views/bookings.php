@@ -49,6 +49,10 @@ require __DIR__ . '/partials/header.php';
                             <dd><?= htmlspecialchars(number_format((float) $booking['totalPrice'], 2), ENT_QUOTES, 'UTF-8') ?></dd>
                         </div>
                     </dl>
+                    <a class="button booking-invoice-link"
+                       href="index.php?page=bookingInvoice&amp;bookingId=<?= (int) $booking['bookingId'] ?>">
+                        Download invoice
+                    </a>
                 </div>
             </article>
         <?php endforeach; ?>
