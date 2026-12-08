@@ -2,6 +2,7 @@
 require_once __DIR__ . "/app/config/session.php";
 require_once __DIR__ . "/app/config/connection.php";
 require_once __DIR__ . "/app/helpers/functions.php";
+require_once __DIR__ . "/app/helpers/Mailer.php";
 require_once __DIR__ . "/app/models/User.php";
 require_once __DIR__ . "/app/models/Movie.php";
 require_once __DIR__ . "/app/models/Screening.php";
@@ -21,6 +22,7 @@ require_once __DIR__ . "/app/controllers/admin/AdminOpeningHoursController.php";
 require_once __DIR__ . "/app/controllers/admin/AdminNewsController.php";
 require_once __DIR__ . "/app/controllers/NewsController.php";
 require_once __DIR__ . "/app/controllers/admin/AdminMovieController.php";
+require_once __DIR__ . "/app/controllers/ContactController.php";
 
 $about = new AboutController(new About($connection), new CompanyInfo($connection), new OpeningHours($connection));
 $auth = new AuthController(new User($connection));
@@ -33,6 +35,7 @@ $adminCompanyInfo = new AdminCompanyInfoController(new CompanyInfo($connection))
 $adminOpeningHours = new AdminOpeningHoursController(new OpeningHours($connection));
 $adminNews = new AdminNewsController(new News($connection));
 $adminMovie = new AdminMovieController(new Movie($connection), new Screening($connection));
+$contact = new ContactController(new Mailer());
 
 $routes = [
     'about' => [$about, 'about'],
@@ -51,6 +54,8 @@ $routes = [
     'adminOpeningHours' => [$adminOpeningHours, 'update'],
     'adminNews' => [$adminNews, 'adminNews'],
     'adminMovie' => [$adminMovie, 'adminMovie'],
+    'contact' => [$contact, 'contact'],
+    'contactSend' => [$contact, 'send'],
 ];
 $page = $_GET['page'] ?? 'home';
 
