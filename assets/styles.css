@@ -443,6 +443,14 @@ select:focus {
     padding: clamp(1.25rem, 4vw, 2rem);
 }
 
+.contact-honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 .contact-form-card h2 {
     font-size: 1.5rem;
 }

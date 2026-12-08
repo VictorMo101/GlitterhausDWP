@@ -20,6 +20,20 @@ require __DIR__ . '/partials/header.php';
     <section class="contact-form-card" aria-labelledby="contact-form-title">
         <h2 id="contact-form-title">Send us a message</h2>
         <form method="post" action="index.php?page=contactSend">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden"
+                   name="contact_form_token"
+                   value="<?= htmlspecialchars($_SESSION['contact_form_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+            <div class="contact-honeypot" aria-hidden="true">
+                <label for="contact-website">Leave this field empty</label>
+                <input id="contact-website"
+                       type="text"
+                       name="website"
+                       tabindex="-1"
+                       autocomplete="off">
+            </div>
+
             <div class="contact-form-fields">
                 <div class="contact-field">
                     <label for="first">First name</label>
