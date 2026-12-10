@@ -181,14 +181,35 @@ require __DIR__ . '/../partials/header.php';
 
 <section class="admin-news-section">
     <h2>Existing movies</h2>
+    <form class="movie-search-form" action="index.php" method="get">
+        <input type="hidden" name="page" value="adminMovie">
+        <label class="movie-search-label" for="admin-movie-search">
+            Search movies by title
+            <input id="admin-movie-search" name="search" type="search" maxlength="150"
+                   value="<?= htmlspecialchars($searchTitle, ENT_QUOTES, 'UTF-8') ?>"
+                   placeholder="Enter a movie title">
+        </label>
+        <div class="movie-search-actions">
+            <button class="button" type="submit">Search</button>
+            <?php if ($searchTitle !== ''): ?>
+                <a href="index.php?page=adminMovie">Clear</a>
+            <?php endif; ?>
+        </div>
+    </form>
     <?php if (empty($movies)): ?>
-        <p class="empty-state">No movies exist yet.</p>
+        <p class="empty-state">
+            <?php if ($searchTitle !== ''): ?>
+                No movies match "<?= htmlspecialchars($searchTitle, ENT_QUOTES, 'UTF-8') ?>".
+            <?php else: ?>
+                No movies exist yet.
+            <?php endif; ?>
+        </p>
     <?php else: ?>
         <?php foreach ($movies as $movie): ?>
             <?php $selectedGenreIds = array_map('intval', $movie['genreIds']); ?>
             <?php $movieFormId = 'movie-edit-' . (int) $movie['movieId']; ?>
             <article class="movie-admin-card">
-                <form id="<?= $movieFormId ?>"
+                <form id="<?= htmlspecialchars($movieFormId, ENT_QUOTES, 'UTF-8') ?>"
                       action="index.php?page=adminMovie"
                       method="post"
                       enctype="multipart/form-data"
@@ -317,12 +338,12 @@ require __DIR__ . '/../partials/header.php';
                 </form>
 
                 <div class="movie-admin-actions">
-                    <button class="button" type="submit" form="<?= $movieFormId ?>">Save changes</button>
+                    <button class="button" type="submit" form="<?= htmlspecialchars($movieFormId, ENT_QUOTES, 'UTF-8') ?>">Save changes</button>
 
                     <form action="index.php?page=adminMovie"
                           method="post"
                           class="news-delete-form movie-admin-action-form"
-                          onsubmit="return confirm('Delete this movie?');">
+                          onsubmit="return confirm('Delete this movie? Its screenings, bookings, and booked seats will also be deleted.');">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="movieId" value="<?= (int) $movie['movieId'] ?>">
@@ -458,9 +479,9 @@ require __DIR__ . '/../partials/header.php';
                     <?php endif; ?>
 
                     <div class="upcoming-screenings">
-                        <h4>Upcoming screenings</h4>
+                        <h4>All screenings</h4>
                         <?php if (empty($movie['screenings'])): ?>
-                            <p class="empty-state">No upcoming screenings.</p>
+                            <p class="empty-state">No screenings.</p>
                         <?php else: ?>
                             <div class="screening-list">
                                 <?php foreach ($movie['screenings'] as $screening): ?>
@@ -481,7 +502,7 @@ require __DIR__ . '/../partials/header.php';
 
                                         <form action="index.php?page=adminMovie"
                                               method="post"
-                                              onsubmit="return confirm('Delete this screening?');">
+                                              onsubmit="return confirm('Delete this screening? Its bookings and booked seats will also be deleted.');">
                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                                             <input type="hidden" name="action" value="deleteScreening">
                                             <input type="hidden" name="screeningId" value="<?= (int) $screening['screeningId'] ?>">

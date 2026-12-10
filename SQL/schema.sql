@@ -54,7 +54,7 @@ CREATE TABLE movies (
     posterUrl VARCHAR(2048),
     isActive BOOLEAN NOT NULL DEFAULT TRUE,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (ageRatingId) REFERENCES ageRatings(ageRatingId) ON DELETE RESTRICT
+    FOREIGN KEY (ageRatingId) REFERENCES ageRatings(ageRatingId)
 );
 
 CREATE TABLE movieGenres (
@@ -62,7 +62,7 @@ CREATE TABLE movieGenres (
     genreId INT NOT NULL,
     PRIMARY KEY (movieId, genreId),
     FOREIGN KEY (movieId) REFERENCES movies(movieId) ON DELETE CASCADE,
-    FOREIGN KEY (genreId) REFERENCES genres(genreId) ON DELETE RESTRICT
+    FOREIGN KEY (genreId) REFERENCES genres(genreId)
 );
 
 CREATE TABLE auditoriumTypes (
@@ -80,7 +80,7 @@ CREATE TABLE auditoriums (
     auditoriumId INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE,
     auditoriumTypeId INT NOT NULL,
-    FOREIGN KEY (auditoriumTypeId) REFERENCES auditoriumTypes(auditoriumTypeId) ON DELETE RESTRICT
+    FOREIGN KEY (auditoriumTypeId) REFERENCES auditoriumTypes(auditoriumTypeId)
 );
 
 INSERT INTO auditoriums (name, auditoriumTypeId)
@@ -99,7 +99,7 @@ CREATE TABLE seats (
     seatNumber INT NOT NULL,
     UNIQUE (auditoriumId, rowLabel, seatNumber),
     UNIQUE (seatId, auditoriumId),
-    FOREIGN KEY (auditoriumId) REFERENCES auditoriums(auditoriumId) ON DELETE RESTRICT
+    FOREIGN KEY (auditoriumId) REFERENCES auditoriums(auditoriumId)
 );
 
 CREATE TABLE screenings (
@@ -109,8 +109,8 @@ CREATE TABLE screenings (
     startsAt DATETIME NOT NULL,
     endsAt DATETIME NOT NULL,
     ticketPrice DECIMAL(8,2) NOT NULL,
-    FOREIGN KEY (movieId) REFERENCES movies(movieId) ON DELETE RESTRICT,
-    FOREIGN KEY (auditoriumId) REFERENCES auditoriums(auditoriumId) ON DELETE RESTRICT,
+    FOREIGN KEY (movieId) REFERENCES movies(movieId) ON DELETE CASCADE,
+    FOREIGN KEY (auditoriumId) REFERENCES auditoriums(auditoriumId),
     UNIQUE (auditoriumId, startsAt),
     UNIQUE (screeningId, auditoriumId)
 );
@@ -122,7 +122,7 @@ CREATE TABLE bookings (
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     totalPrice DECIMAL(8,2) NOT NULL,
     FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
-    FOREIGN KEY (screeningId) REFERENCES screenings(screeningId) ON DELETE RESTRICT,
+    FOREIGN KEY (screeningId) REFERENCES screenings(screeningId) ON DELETE CASCADE,
     UNIQUE (bookingId, screeningId)
 );
 
@@ -135,8 +135,8 @@ CREATE TABLE bookingSeats (
     priceAtBooking DECIMAL(8,2) NOT NULL,
     UNIQUE (screeningId, seatId),
     FOREIGN KEY (bookingId, screeningId) REFERENCES bookings(bookingId, screeningId) ON DELETE CASCADE,
-    FOREIGN KEY (screeningId, auditoriumId) REFERENCES screenings(screeningId, auditoriumId) ON DELETE RESTRICT,
-    FOREIGN KEY (seatId, auditoriumId) REFERENCES seats(seatId, auditoriumId) ON DELETE RESTRICT
+    FOREIGN KEY (screeningId, auditoriumId) REFERENCES screenings(screeningId, auditoriumId) ON DELETE CASCADE,
+    FOREIGN KEY (seatId, auditoriumId) REFERENCES seats(seatId, auditoriumId)
 );
 
 CREATE TABLE about (
