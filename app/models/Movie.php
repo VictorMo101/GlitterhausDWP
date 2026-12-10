@@ -10,14 +10,22 @@ class Movie {
         $this->connection = $connection;
     }
 
-    public function getActiveMovies() {
+    public function getActiveMovies($searchTitle = '') {
         $query = "SELECT movieId, title, description, durationMinutes, posterUrl,
                          ageRatings.rating AS ageRating
                   FROM movies
                   LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
-                  WHERE movies.isActive = 1
-                  ORDER BY movies.createdAt DESC, movies.movieId DESC";
-        $statement = $this->connection->query($query);
+                  WHERE movies.isActive = 1";
+        $parameters = [];
+
+        if ($searchTitle !== '') {
+            $query .= " AND LOWER(movies.title) LIKE LOWER(:searchTitle)";
+            $parameters['searchTitle'] = '%' . $searchTitle . '%';
+        }
+
+        $query .= " ORDER BY movies.createdAt DESC, movies.movieId DESC";
+        $statement = $this->connection->prepare($query);
+        $statement->execute($parameters);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }

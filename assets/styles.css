@@ -139,6 +139,42 @@ h1 {
     backdrop-filter: blur(0.5rem);
 }
 
+.page-container form.movie-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.6rem 0.8rem;
+    width: min(100%, 28rem);
+    margin: 0 0 1.5rem;
+}
+
+.movie-search-label {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.movie-search-label input {
+    height: 2.6rem;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.9rem;
+}
+
+.movie-search-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.05rem;
+    font-size: 0.85rem;
+}
+
+.movie-search-actions .button {
+    height: 2.6rem;
+    padding: 0 1rem;
+}
+
 .page-heading,
 .home-news,
 .home-about {
