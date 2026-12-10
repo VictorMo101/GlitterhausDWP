@@ -2,7 +2,7 @@
 $pageTitle = $movie['title'] . ' - Glitterhaus Cinema';
 require __DIR__ . '/partials/header.php';
 ?>
-<a class="back-link" href="index.php?page=home">↩ Back to movies</a>
+<a class="back-link" href="index.php?page=home">&larr; Back to movies</a>
 <article class="detail-card">
     <?php if (!empty($movie['posterUrl'])): ?>
         <div class="detail-poster">

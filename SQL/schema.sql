@@ -4,7 +4,7 @@ USE GlitterHausDB;
 
 CREATE TABLE users (
     userId INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     passwordHash VARCHAR(255) NOT NULL,
     isAdmin BOOLEAN NOT NULL DEFAULT FALSE
@@ -121,7 +121,7 @@ CREATE TABLE bookings (
     screeningId INT NOT NULL,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     totalPrice DECIMAL(8,2) NOT NULL,
-    FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE RESTRICT,
+    FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
     FOREIGN KEY (screeningId) REFERENCES screenings(screeningId) ON DELETE RESTRICT,
     UNIQUE (bookingId, screeningId)
 );
@@ -134,7 +134,7 @@ CREATE TABLE bookingSeats (
     auditoriumId INT NOT NULL,
     priceAtBooking DECIMAL(8,2) NOT NULL,
     UNIQUE (screeningId, seatId),
-    FOREIGN KEY (bookingId, screeningId) REFERENCES bookings(bookingId, screeningId) ON DELETE RESTRICT,
+    FOREIGN KEY (bookingId, screeningId) REFERENCES bookings(bookingId, screeningId) ON DELETE CASCADE,
     FOREIGN KEY (screeningId, auditoriumId) REFERENCES screenings(screeningId, auditoriumId) ON DELETE RESTRICT,
     FOREIGN KEY (seatId, auditoriumId) REFERENCES seats(seatId, auditoriumId) ON DELETE RESTRICT
 );

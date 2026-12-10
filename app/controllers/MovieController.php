@@ -12,7 +12,15 @@ class MovieController {
     }
 
     public function movie() {
-        $movies = $this->movie->getActiveMovies();
+        $searchTitle = $_GET['search'] ?? '';
+        if (!is_string($searchTitle)) {
+            http_response_code(400);
+            $searchTitle = '';
+        } else {
+            $searchTitle = trim($searchTitle);
+        }
+
+        $movies = $this->movie->getActiveMovies($searchTitle);
         $latestNews = $this->news->getLatestNews();
         $aboutSections = $this->about->getSections();
         require __DIR__ . '/../views/home.php';

@@ -12,9 +12,28 @@ require __DIR__ . '/partials/header.php';
         <a class="button" href="#home-news">Latest news</a>
         <a class="button" href="#home-about">About Glitterhaus</a>
     </nav>
+    <form class="movie-search-form" action="index.php" method="get">
+        <input type="hidden" name="page" value="home">
+        <label class="movie-search-label" for="movie-search">
+            Search movies by title
+            <input id="movie-search" name="search" type="search" maxlength="150"
+                   value="<?= htmlspecialchars($searchTitle, ENT_QUOTES, 'UTF-8') ?>"
+                   placeholder="Enter a movie title">
+        </label>
+        <div class="movie-search-actions">
+            <button class="button" type="submit">Search</button>
+            <?php if ($searchTitle !== ''): ?>
+                <a href="index.php?page=home">Clear</a>
+            <?php endif; ?>
+        </div>
+    </form>
     <?php if (empty($movies)): ?>
         <div class="empty-state">
-            <p>No movies are currently available.</p>
+            <?php if ($searchTitle !== ''): ?>
+                <p>No movies match "<?= htmlspecialchars($searchTitle, ENT_QUOTES, 'UTF-8') ?>".</p>
+            <?php else: ?>
+                <p>No movies are currently available.</p>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <section class="movie-grid">

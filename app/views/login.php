@@ -12,7 +12,7 @@ require __DIR__ . '/partials/header.php';
         <label for="username">Username</label>
         <input id="username" type="text" name="user" maxlength="30" value="" required>
         <label for="password">Password</label>
-        <input id="password" type="password" name="pass" maxlength="30" value="" required>
+        <input id="password" type="password" name="pass" value="" required>
         <input class="button" type="submit" name="submit" value="Log in">
     </form>
     <p class="form-footer">New here? <a href="index.php?page=register">Create an account</a></p>

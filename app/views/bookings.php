@@ -8,6 +8,10 @@ require __DIR__ . '/partials/header.php';
     <p>Keep track of your upcoming and past movie reservations.</p>
 </section>
 
+<?php if ($bookingMessage !== null): ?>
+    <p class="alert" role="status"><?= htmlspecialchars($bookingMessage, ENT_QUOTES, 'UTF-8') ?></p>
+<?php endif; ?>
+
 <?php if (empty($bookings)): ?>
     <section class="empty-state">
         <h2>No bookings yet</h2>
@@ -49,10 +53,19 @@ require __DIR__ . '/partials/header.php';
                             <dd><?= htmlspecialchars(number_format((float) $booking['totalPrice'], 2), ENT_QUOTES, 'UTF-8') ?></dd>
                         </div>
                     </dl>
-                    <a class="button booking-invoice-link"
-                       href="index.php?page=bookingInvoice&amp;bookingId=<?= (int) $booking['bookingId'] ?>">
-                        Download invoice
-                    </a>
+                    <div class="booking-actions">
+                        <a class="button booking-invoice-link"
+                           href="index.php?page=bookingInvoice&amp;bookingId=<?= (int) $booking['bookingId'] ?>">
+                            Download invoice
+                        </a>
+                        <form class="booking-delete-form" action="index.php?page=bookingDelete" method="post"
+                              onsubmit="return confirm('Delete this booking? The booked seats will be released.');">
+                            <input type="hidden" name="csrf_token"
+                                   value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="bookingId" value="<?= (int) $booking['bookingId'] ?>">
+                            <button class="button button-danger" type="submit">Delete booking</button>
+                        </form>
+                    </div>
                 </div>
             </article>
         <?php endforeach; ?>
