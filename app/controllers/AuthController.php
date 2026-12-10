@@ -53,6 +53,107 @@ class AuthController {
         require __DIR__ . '/../views/register.php';
     }
 
+    public function profile() {
+        if (!logged_in()) {
+            redirect_to('index.php?page=login');
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+        $account = $this->user->findById($userId);
+        if (!$account) {
+            $this->logout();
+        }
+
+        $message = null;
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!csrf_validate($_POST['csrf_token'] ?? '')) {
+                http_response_code(403);
+                exit('Invalid form submission.');
+            }
+
+            $currentPassword = $_POST['current_password'] ?? '';
+            if (!is_string($currentPassword)
+                || !password_verify($currentPassword, $account['passwordHash'])) {
+                $message = 'Your current password is incorrect.';
+            } else {
+                $action = $_POST['action'] ?? '';
+
+                if ($action === 'save_changes') {
+                    $username = $_POST['username'] ?? '';
+                    $email = $_POST['email'] ?? '';
+                    $newPassword = $_POST['new_password'] ?? '';
+                    $confirmPassword = $_POST['confirm_password'] ?? '';
+
+                    if (!is_string($username) || !is_string($email)
+                        || !is_string($newPassword) || !is_string($confirmPassword)) {
+                        $message = 'Please provide valid account details.';
+                    } else {
+                        $username = trim($username);
+                        $email = trim($email);
+
+                        if ($username === '' || strlen($username) > 50
+                            || !filter_var($email, FILTER_VALIDATE_EMAIL)
+                            || strlen($email) > 255) {
+                            $message = 'Please provide a username (up to 50 characters) and a valid email.';
+                        } elseif ($newPassword !== '' && $newPassword !== $confirmPassword) {
+                            $message = 'Make sure both new-password fields match.';
+                        } elseif ($newPassword === '' && $confirmPassword !== '') {
+                            $message = 'Enter a new password in both password fields, or leave both blank.';
+                        } elseif ($this->user->usernameExistsForOtherUser($username, $userId)) {
+                            $message = 'That username is already in use.';
+                        } else {
+                            try {
+                                $this->user->updateAccount(
+                                    $userId,
+                                    $username,
+                                    $email,
+                                    $newPassword === '' ? null : $newPassword
+                                );
+                                $_SESSION['user'] = $username;
+                                $message = $newPassword === ''
+                                    ? 'Your account details have been updated.'
+                                    : 'Your account details and password have been updated.';
+                            } catch (PDOException $exception) {
+                                error_log('Account profile update failed: ' . $exception->getMessage());
+                                $message = 'Unable to update your profile. The email may already be in use.';
+                            }
+                        }
+                    }
+                } elseif ($action === 'delete_account') {
+                    try {
+                        if ($this->user->deleteAccount($userId)) {
+                            $this->logout();
+                        }
+
+                        $message = 'Your account could not be found.';
+                    } catch (PDOException $exception) {
+                        error_log('Account deletion failed: ' . $exception->getMessage());
+                        $message = 'Your account could not be deleted. Please try again.';
+                    }
+                } else {
+                    $message = 'Choose a valid profile action.';
+                }
+            }
+        }
+
+        $account = $this->user->findById($userId);
+        if (!$account) {
+            $this->logout();
+        }
+
+        if (($_POST['action'] ?? '') === 'save_changes') {
+            if (is_string($_POST['username'] ?? null)) {
+                $account['username'] = trim($_POST['username']);
+            }
+            if (is_string($_POST['email'] ?? null)) {
+                $account['email'] = trim($_POST['email']);
+            }
+        }
+
+        require __DIR__ . '/../views/profile.php';
+    }
+
     public function logout() {
         // Four steps to closing a session
 		// (i.e. logging out)

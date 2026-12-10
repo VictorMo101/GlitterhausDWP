@@ -22,6 +22,7 @@ $pageTitle = $pageTitle ?? 'Glitterhaus Cinema';
             <a href="index.php?page=contact">Support</a>
         <?php if (logged_in()): ?>
             <a href="index.php?page=bookings">My bookings</a>
+            <a href="index.php?page=profile">Profile</a>
             <span>Welcome, <?= htmlspecialchars($_SESSION['user'], ENT_QUOTES, 'UTF-8') ?></span>
             <form action="index.php?page=logout" method="post">
                 <button class="button button-small" type="submit">Log out</button>

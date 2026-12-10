@@ -8,28 +8,20 @@ class Booking {
     }
 
     public function getForUser($userId) {
-        $query = "SELECT bookings.bookingId, bookings.createdAt, bookings.totalPrice,
-                         movies.title, movies.posterUrl, screenings.startsAt,
-                         screenings.endsAt, auditoriums.name AS auditoriumName,
-                         COUNT(bookingSeats.bookingSeatId) AS seatCount,
-                         GROUP_CONCAT(
-                             CONCAT(seats.rowLabel, seats.seatNumber)
-                             ORDER BY seats.rowLabel, seats.seatNumber
-                             SEPARATOR ', '
-                         ) AS seatNames
-                  FROM bookings
-                  INNER JOIN screenings ON screenings.screeningId = bookings.screeningId
-                  INNER JOIN movies ON movies.movieId = screenings.movieId
-                  INNER JOIN auditoriums ON auditoriums.auditoriumId = screenings.auditoriumId
-                  LEFT JOIN bookingSeats ON bookingSeats.bookingId = bookings.bookingId
-                      AND bookingSeats.screeningId = bookings.screeningId
-                  LEFT JOIN seats ON seats.seatId = bookingSeats.seatId
-                      AND seats.auditoriumId = screenings.auditoriumId
-                  WHERE bookings.userId = :userId
-                  GROUP BY bookings.bookingId, bookings.createdAt, bookings.totalPrice,
-                           movies.title, movies.posterUrl, screenings.startsAt,
-                           screenings.endsAt, auditoriums.name
-                  ORDER BY screenings.startsAt DESC";
+        $query = "SELECT bookings.bookingId, bookings.totalPrice,
+                movies.title, movies.posterUrl,
+                screenings.startsAt, auditoriums.name AS auditoriumName,
+                (SELECT GROUP_CONCAT(CONCAT(seats.rowLabel, seats.seatNumber)
+                ORDER BY seats.rowLabel, seats.seatNumber)
+                FROM bookingSeats
+                INNER JOIN seats ON seats.seatId = bookingSeats.seatId
+                WHERE bookingSeats.bookingId = bookings.bookingId) AS seatNames
+                FROM bookings
+        INNER JOIN screenings ON screenings.screeningId = bookings.screeningId
+        INNER JOIN movies ON movies.movieId = screenings.movieId
+        INNER JOIN auditoriums ON auditoriums.auditoriumId = screenings.auditoriumId
+        WHERE bookings.userId = :userId
+        ORDER BY screenings.startsAt ASC";
         $statement = $this->connection->prepare($query);
         $statement->execute(['userId' => $userId]);
 
@@ -54,8 +46,7 @@ class Booking {
              INNER JOIN auditoriums ON auditoriums.auditoriumId = screenings.auditoriumId
              WHERE bookings.bookingId = :bookingId
                AND bookings.userId = :userId
-             LIMIT 1"
-        );
+             LIMIT 1");  
         $bookingStatement->execute([
             'bookingId' => $bookingId,
             'userId' => $userId
