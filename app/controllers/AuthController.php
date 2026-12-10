@@ -1,10 +1,24 @@
 <?php
 // CONTROLLER: handles the form, asks the Model, then shows a View.
 class AuthController {
+    private const MIN_PASSWORD_LENGTH = 8;
+    private const PASSWORD_REQUIREMENTS_MESSAGE =
+        'Password must be at least 8 characters and include an uppercase letter, a number, and a special symbol.';
+
     private $user;
 
     public function __construct($user) {
         $this->user = $user;
+    }
+
+    private function passwordMeetsRequirements($password) {
+        $characterCount = preg_match_all('/./us', $password);
+
+        return $characterCount !== false
+            && $characterCount >= self::MIN_PASSWORD_LENGTH
+            && preg_match('/[A-Z]/', $password) === 1
+            && preg_match('/[0-9]/', $password) === 1
+            && preg_match('/[^A-Za-z0-9\s]/', $password) === 1;
     }
 
     public function login() {
@@ -34,18 +48,27 @@ class AuthController {
         $message = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $username = trim($_POST['user'] ?? '');
-            $email = trim($_POST['email'] ?? '');
+            $username = $_POST['user'] ?? '';
+            $email = $_POST['email'] ?? '';
             $password = $_POST['pass'] ?? '';
 
-            if ($username === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+            if (!is_string($username) || !is_string($email) || !is_string($password)) {
                 $message = 'Please provide a username, valid email, and password.';
             } else {
-                try {
-                    $this->user->create($username, $email, $password);
-                    redirect_to('index.php?page=login');
-                } catch (PDOException $exception) {
-                    $message = 'That username or email is already in use.';
+                $username = trim($username);
+                $email = trim($email);
+
+                if ($username === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+                    $message = 'Please provide a username, valid email, and password.';
+                } elseif (!$this->passwordMeetsRequirements($password)) {
+                    $message = self::PASSWORD_REQUIREMENTS_MESSAGE;
+                } else {
+                    try {
+                        $this->user->create($username, $email, $password);
+                        redirect_to('index.php?page=login');
+                    } catch (PDOException $exception) {
+                        $message = 'That username or email is already in use.';
+                    }
                 }
             }
         }
@@ -100,6 +123,8 @@ class AuthController {
                             $message = 'Make sure both new-password fields match.';
                         } elseif ($newPassword === '' && $confirmPassword !== '') {
                             $message = 'Enter a new password in both password fields, or leave both blank.';
+                        } elseif ($newPassword !== '' && !$this->passwordMeetsRequirements($newPassword)) {
+                            $message = self::PASSWORD_REQUIREMENTS_MESSAGE;
                         } elseif ($this->user->usernameExistsForOtherUser($username, $userId)) {
                             $message = 'That username is already in use.';
                         } else {

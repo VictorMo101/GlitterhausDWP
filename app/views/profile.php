@@ -31,17 +31,23 @@ require __DIR__ . '/partials/header.php';
             <div class="profile-field">
                 <label for="new-password">New password</label>
                 <input id="new-password" name="new_password" type="password"
+                       minlength="8"
+                       pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,}"
+                       title="At least 8 characters, including an uppercase letter, a number, and a special symbol."
                        autocomplete="new-password">
             </div>
 
             <div class="profile-field">
                 <label for="confirm-password">Confirm new password</label>
                 <input id="confirm-password" name="confirm_password" type="password"
-                       autocomplete="new-password">
+                       minlength="8" autocomplete="new-password">
             </div>
         </div>
 
-        <p class="profile-help">Leave both new-password fields blank to keep your current password.</p>
+        <p class="profile-help">
+            Use at least 8 characters with an uppercase letter, a number, and a special symbol.
+            Leave both fields blank to keep your current password.
+        </p>
 
         <div class="profile-actions">
             <div class="profile-field profile-current-password">

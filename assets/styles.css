@@ -510,6 +510,11 @@ select:focus {
     margin: -0.5rem 0 0;
 }
 
+.password-requirements {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
 .profile-actions {
     display: flex;
     align-items: flex-end;
