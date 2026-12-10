@@ -15,6 +15,13 @@ class AdminMovieController extends BaseAdminController {
 
     public function adminMovie() {
         $this->requireAdmin();
+        $searchTitle = $_GET['search'] ?? '';
+        if (!is_string($searchTitle)) {
+            http_response_code(400);
+            $searchTitle = '';
+        } else {
+            $searchTitle = trim($searchTitle);
+        }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->requireValidCsrf();
@@ -189,7 +196,7 @@ class AdminMovieController extends BaseAdminController {
             redirect_to('index.php?page=adminMovie');
         }
 
-        $movies = $this->movie->getAllMovies();
+        $movies = $this->movie->getAllMovies($searchTitle);
         $ageRatings = $this->movie->getAgeRatings();
         $genres = $this->movie->getAllGenres();
         $auditoriumTypes = $this->screening->getAuditoriumTypes();

@@ -181,8 +181,29 @@ require __DIR__ . '/../partials/header.php';
 
 <section class="admin-news-section">
     <h2>Existing movies</h2>
+    <form class="movie-search-form" action="index.php" method="get">
+        <input type="hidden" name="page" value="adminMovie">
+        <label class="movie-search-label" for="admin-movie-search">
+            Search movies by title
+            <input id="admin-movie-search" name="search" type="search" maxlength="150"
+                   value="<?= htmlspecialchars($searchTitle, ENT_QUOTES, 'UTF-8') ?>"
+                   placeholder="Enter a movie title">
+        </label>
+        <div class="movie-search-actions">
+            <button class="button" type="submit">Search</button>
+            <?php if ($searchTitle !== ''): ?>
+                <a href="index.php?page=adminMovie">Clear</a>
+            <?php endif; ?>
+        </div>
+    </form>
     <?php if (empty($movies)): ?>
-        <p class="empty-state">No movies exist yet.</p>
+        <p class="empty-state">
+            <?php if ($searchTitle !== ''): ?>
+                No movies match "<?= htmlspecialchars($searchTitle, ENT_QUOTES, 'UTF-8') ?>".
+            <?php else: ?>
+                No movies exist yet.
+            <?php endif; ?>
+        </p>
     <?php else: ?>
         <?php foreach ($movies as $movie): ?>
             <?php $selectedGenreIds = array_map('intval', $movie['genreIds']); ?>

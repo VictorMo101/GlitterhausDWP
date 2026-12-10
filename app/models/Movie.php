@@ -23,11 +23,7 @@ class Movie {
                           AND screenings.startsAt >= NOW()
                     )";
         $parameters = [];
-
-        if ($searchTitle !== '') {
-            $query .= " AND LOWER(movies.title) LIKE LOWER(:searchTitle)";
-            $parameters['searchTitle'] = '%' . $searchTitle . '%';
-        }
+        $query = $this->appendTitleSearch($query, $parameters, $searchTitle, true);
 
         $query .= " ORDER BY movies.createdAt DESC, movies.movieId DESC";
         $statement = $this->connection->prepare($query);
@@ -74,17 +70,32 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getAllMovies() {
+    public function getAllMovies($searchTitle = '') {
+        $parameters = [];
         $query = "SELECT movies.movieId, movies.title, movies.description,
                          movies.durationMinutes, movies.posterUrl, movies.ageRatingId,
                          movies.isActive,
                          ageRatings.rating AS ageRating
                   FROM movies
-                  LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
-                  ORDER BY movies.createdAt DESC, movies.movieId DESC";
-        $statement = $this->connection->query($query);
+                  LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId";
+        $query = $this->appendTitleSearch($query, $parameters, $searchTitle, false);
+        $query .= " ORDER BY movies.createdAt DESC, movies.movieId DESC";
+        $statement = $this->connection->prepare($query);
+        $statement->execute($parameters);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function appendTitleSearch($query, &$parameters, $searchTitle, $hasWhereClause) {
+        if ($searchTitle === '') {
+            return $query;
+        }
+
+        $wherePrefix = $hasWhereClause ? ' AND ' : ' WHERE ';
+        $query .= $wherePrefix . 'LOWER(movies.title) LIKE LOWER(:searchTitle)';
+        $parameters['searchTitle'] = '%' . $searchTitle . '%';
+
+        return $query;
     }
 
     public function getMovieById($movieId) {
