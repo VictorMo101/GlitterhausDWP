@@ -55,7 +55,7 @@ require __DIR__ . '/partials/header.php';
                                 <a class="button showtime-button"
                                    href="index.php?page=movieBooking&amp;screeningId=<?= (int) $screening['screeningId'] ?>">
                                     <span class="showtime-auditorium"><?= htmlspecialchars($screening['auditoriumName'], ENT_QUOTES, 'UTF-8') ?></span>
-                                    <strong><?= htmlspecialchars(date('g:i A', strtotime($screening['startsAt'])), ENT_QUOTES, 'UTF-8') ?></strong>
+                                    <strong><?= htmlspecialchars(date('H:i', strtotime($screening['startsAt'])), ENT_QUOTES, 'UTF-8') ?></strong>
                                     <span class="showtime-meta"><?= htmlspecialchars(date('M j', strtotime($screening['startsAt'])), ENT_QUOTES, 'UTF-8') ?></span>
                                 </a>
                             <?php endforeach; ?>

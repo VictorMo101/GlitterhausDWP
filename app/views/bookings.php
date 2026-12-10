@@ -38,7 +38,7 @@ require __DIR__ . '/partials/header.php';
                     <dl class="booking-details">
                         <div>
                             <dt>When</dt>
-                            <dd><?= htmlspecialchars(date('D, M j, Y \a\t g:i A', strtotime($booking['startsAt'])), ENT_QUOTES, 'UTF-8') ?></dd>
+                            <dd><?= htmlspecialchars(date('D, M j, Y \a\t H:i', strtotime($booking['startsAt'])), ENT_QUOTES, 'UTF-8') ?></dd>
                         </div>
                         <div>
                             <dt>Auditorium</dt>

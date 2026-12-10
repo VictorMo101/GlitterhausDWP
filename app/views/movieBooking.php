@@ -13,7 +13,7 @@ foreach ($seats as $seat) {
         <p class="eyebrow">Choose your seats</p>
         <h1><?= htmlspecialchars($screening['title'], ENT_QUOTES, 'UTF-8') ?></h1>
         <p class="movie-meta">
-            <?= htmlspecialchars(date('D, M j \a\t g:i A', strtotime($screening['startsAt'])), ENT_QUOTES, 'UTF-8') ?>
+            <?= htmlspecialchars(date('D, M j \a\t H:i', strtotime($screening['startsAt'])), ENT_QUOTES, 'UTF-8') ?>
             &middot; <?= htmlspecialchars($screening['auditoriumName'], ENT_QUOTES, 'UTF-8') ?>
         </p>
     </div>
