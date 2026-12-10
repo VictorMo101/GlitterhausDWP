@@ -100,6 +100,7 @@ class Booking {
                       ON bookingSeats.screeningId = screenings.screeningId
                       AND bookingSeats.seatId = seats.seatId
                   WHERE screenings.screeningId = :screeningId
+                    AND screenings.startsAt >= NOW()
                   ORDER BY seats.rowLabel, seats.seatNumber";
         $statement = $this->connection->prepare($query);
         $statement->execute(['screeningId' => $screeningId]);
@@ -120,7 +121,7 @@ class Booking {
             $screeningStatement = $this->connection->prepare(
                 'SELECT auditoriumId, ticketPrice
                  FROM screenings
-                 WHERE screeningId = :screeningId
+                 WHERE screeningId = :screeningId AND startsAt >= NOW()
                  FOR UPDATE'
             );
             $screeningStatement->execute(['screeningId' => $screeningId]);

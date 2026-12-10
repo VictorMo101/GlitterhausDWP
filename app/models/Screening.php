@@ -8,14 +8,14 @@ class Screening {
         $this->connection = $connection;
     }
 
-    public function getUpcomingByMovieId($movieId) {
+    public function getByMovieId($movieId) {
         $query = "SELECT screenings.screeningId, screenings.startsAt, screenings.endsAt,
                          screenings.ticketPrice, auditoriums.name AS auditoriumName,
                          COUNT(bookings.bookingId) AS bookingCount
                   FROM screenings
                   INNER JOIN auditoriums ON auditoriums.auditoriumId = screenings.auditoriumId
                   LEFT JOIN bookings ON bookings.screeningId = screenings.screeningId
-                  WHERE screenings.movieId = :movieId AND screenings.startsAt >= NOW()
+                  WHERE screenings.movieId = :movieId
                   GROUP BY screenings.screeningId, screenings.startsAt, screenings.endsAt,
                            screenings.ticketPrice, auditoriums.name
                   ORDER BY screenings.startsAt";

@@ -16,6 +16,12 @@ class Movie {
                   FROM movies
                   LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
                   WHERE movies.isActive = 1";
+        $query .= " AND EXISTS (
+                        SELECT 1
+                        FROM screenings
+                        WHERE screenings.movieId = movies.movieId
+                          AND screenings.startsAt >= NOW()
+                    )";
         $parameters = [];
 
         if ($searchTitle !== '') {
@@ -60,6 +66,7 @@ class Movie {
                   FROM screenings
                   INNER JOIN auditoriums ON auditoriums.auditoriumId = screenings.auditoriumId
                   WHERE screenings.movieId = :movieId
+                    AND screenings.startsAt >= NOW()
                   ORDER BY screenings.startsAt";
         $statement = $this->connection->prepare($query);
         $statement->execute(['movieId' => $movieId]);
