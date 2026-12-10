@@ -46,6 +46,7 @@ $routes = [
     'movieDetails' => [$movies, 'movieDetails'],
     'movieBooking' => [$bookings, 'movieBooking'],
     'bookings' => [$bookings, 'index'],
+    'bookingDelete' => [$bookings, 'delete'],
     'bookingInvoice' => [$bookings, 'invoice'],
     'login' => [$auth, 'login'],
     'register' => [$auth, 'register'],

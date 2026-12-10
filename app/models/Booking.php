@@ -28,6 +28,19 @@ class Booking {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function deleteForUser($bookingId, $userId) {
+        $statement = $this->connection->prepare(
+            'DELETE FROM bookings
+             WHERE bookingId = :bookingId AND userId = :userId'
+        );
+        $statement->execute([
+            'bookingId' => $bookingId,
+            'userId' => $userId
+        ]);
+
+        return $statement->rowCount() > 0;
+    }
+
     public function getInvoiceForUser($bookingId, $userId) {
         $bookingStatement = $this->connection->prepare(
             "SELECT bookings.bookingId, bookings.createdAt, bookings.totalPrice,

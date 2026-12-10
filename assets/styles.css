@@ -333,7 +333,9 @@ h1 {
     background: var(--accent);
     cursor: pointer;
     font-size: 0.9rem;
+    font-family: inherit;
     font-weight: bold;
+    line-height: inherit;
 }
 
 .button:hover {
@@ -1710,6 +1712,28 @@ form.news-delete-form {
 
 .booking-invoice-link {
     margin-top: 1.25rem;
+}
+
+.booking-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+.booking-actions .booking-invoice-link {
+    margin-top: 0;
+}
+
+.booking-actions form.booking-delete-form {
+    display: flex;
+    margin: 0;
+}
+
+.booking-actions .button {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.82rem;
 }
 
 .booking-seat-card {

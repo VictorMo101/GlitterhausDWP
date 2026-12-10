@@ -12,8 +12,45 @@ class BookingController {
             redirect_to('index.php?page=login');
         }
 
+        $bookingMessage = $_SESSION['booking_message'] ?? null;
+        unset($_SESSION['booking_message']);
         $bookings = $this->booking->getForUser($_SESSION['user_id']);
         require __DIR__ . '/../views/bookings.php';
+    }
+
+    public function delete() {
+        if (!logged_in()) {
+            redirect_to('index.php?page=login');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            exit('Method not allowed.');
+        }
+
+        if (!csrf_validate($_POST['csrf_token'] ?? '')) {
+            http_response_code(403);
+            exit('Invalid form submission.');
+        }
+
+        $bookingId = filter_input(INPUT_POST, 'bookingId', FILTER_VALIDATE_INT);
+        if (!$bookingId) {
+            $_SESSION['booking_message'] = 'The booking could not be found.';
+            redirect_to('index.php?page=bookings');
+        }
+
+        try {
+            $deleted = $this->booking->deleteForUser($bookingId, $_SESSION['user_id']);
+            $_SESSION['booking_message'] = $deleted
+                ? 'Booking deleted. Its seats are now available again.'
+                : 'The booking was not found or cannot be deleted from this account.';
+        } catch (PDOException $exception) {
+            error_log('Booking deletion failed: ' . $exception->getMessage());
+            $_SESSION['booking_message'] = 'The booking could not be deleted. Please try again.';
+        }
+
+        redirect_to('index.php?page=bookings');
     }
 
     public function invoice() {
