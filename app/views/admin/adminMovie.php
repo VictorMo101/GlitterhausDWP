@@ -209,7 +209,7 @@ require __DIR__ . '/../partials/header.php';
             <?php $selectedGenreIds = array_map('intval', $movie['genreIds']); ?>
             <?php $movieFormId = 'movie-edit-' . (int) $movie['movieId']; ?>
             <article class="movie-admin-card">
-                <form id="<?= $movieFormId ?>"
+                <form id="<?= htmlspecialchars($movieFormId, ENT_QUOTES, 'UTF-8') ?>"
                       action="index.php?page=adminMovie"
                       method="post"
                       enctype="multipart/form-data"
@@ -338,7 +338,7 @@ require __DIR__ . '/../partials/header.php';
                 </form>
 
                 <div class="movie-admin-actions">
-                    <button class="button" type="submit" form="<?= $movieFormId ?>">Save changes</button>
+                    <button class="button" type="submit" form="<?= htmlspecialchars($movieFormId, ENT_QUOTES, 'UTF-8') ?>">Save changes</button>
 
                     <form action="index.php?page=adminMovie"
                           method="post"

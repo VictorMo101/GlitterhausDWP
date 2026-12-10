@@ -95,10 +95,13 @@ class ContactController {
                             $_SESSION['contact_last_attempt_at'] = time();
                             $body = "$message\n\nE-mail: $email";
                             if ($this->mailer->send($subject, $body, $email)) {
-                                $result = '<p class="kicker">SUCCESS 200 // TRANSMISSION SENT</p>'
-                                    . '<h1>Message sent</h1><p class="message">Thanks, <strong>'
-                                    . htmlspecialchars($firstname . ' ' . $lastname, ENT_QUOTES, 'UTF-8')
-                                    . '</strong>. Your message has been sent.</p>';
+                                $result = [
+                                    'code' => 'SUCCESS 200 // TRANSMISSION SENT',
+                                    'title' => 'Message sent',
+                                    'message' => 'Thanks, ',
+                                    'name' => $firstname . ' ' . $lastname,
+                                    'messageSuffix' => '. Your message has been sent.'
+                                ];
                             } else {
                                 http_response_code(500);
                                 $result = $this->contactError(
@@ -180,8 +183,12 @@ class ContactController {
     }
 
     private function contactError($code, $title, $message) {
-        return '<p class="kicker">' . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') . '</p>'
-            . '<h1>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h1>'
-            . '<p class="message">' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>';
+        return [
+            'code' => $code,
+            'title' => $title,
+            'message' => $message,
+            'name' => null,
+            'messageSuffix' => null
+        ];
     }
 }
