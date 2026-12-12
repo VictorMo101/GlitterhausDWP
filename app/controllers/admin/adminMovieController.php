@@ -7,12 +7,14 @@ class AdminMovieController extends BaseAdminController {
     private $screening;
     private $imageUploader;
 
+    // Stores the movie and screening models plus image uploader.
     public function __construct($movie, $screening) {
         $this->movie = $movie;
         $this->screening = $screening;
         $this->imageUploader = new ImageUploader(dirname(__DIR__, 3));
     }
 
+    // Handles movie, genre, status, and screening Create, Update, and Delete actions.
     public function adminMovie() {
         $this->requireAdmin();
         $searchTitle = $_GET['search'] ?? '';
@@ -211,6 +213,7 @@ class AdminMovieController extends BaseAdminController {
         require __DIR__ . '/../../views/admin/adminMovie.php';
     }
 
+    // Validates submitted schedule fields and builds future screening start times.
     private function getScreeningScheduleFromPost() {
         $startDateValue = is_string($_POST['startDate'] ?? null)
             ? trim($_POST['startDate'])
@@ -298,6 +301,7 @@ class AdminMovieController extends BaseAdminController {
         ];
     }
 
+    // Calls the screening model and summarizes created or skipped screenings.
     private function scheduleMovie($movieId, array $schedule) {
         $scheduleResult = $this->screening->autoSchedule(
             $movieId,

@@ -2,10 +2,12 @@
 class ContactController {
     private $mailer;
 
+    // Stores the mailer used to send contact messages.
     public function __construct($mailer) {
         $this->mailer = $mailer;
     }
 
+    // Starts a new contact form session and renders the form (no CRUD).
     public function contact() {
         // Bind each rendered form to one session and timestamp to detect replays and fast submissions.
         $_SESSION['contact_form_token'] = bin2hex(random_bytes(32));
@@ -13,6 +15,7 @@ class ContactController {
         require __DIR__ . '/../views/contact.php';
     }
 
+    // Sends the supplied message.
     public function send() {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect_to('index.php?page=contact');
@@ -119,12 +122,14 @@ class ContactController {
         require __DIR__ . '/../views/contactResult.php';
     }
 
+    // Reads and trims one submitted POST string field.
     private function postString($field) {
         $value = $_POST[$field] ?? '';
 
         return is_string($value) ? trim($value) : '';
     }
 
+    // Validates contact fields and returns a structured error when one fails.
     private function validateContact($firstname, $lastname, $email, $subject, $message) {
         $regexpName = '/^[A-Za-z ,.-]+$/';
         $regexMessage = '/(?:.*[A-Za-z]){2}/';
@@ -182,6 +187,7 @@ class ContactController {
         return null;
     }
 
+    // Builds a standardized contact submission error result.
     private function contactError($code, $title, $message) {
         return [
             'code' => $code,

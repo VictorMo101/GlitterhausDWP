@@ -5,6 +5,7 @@ class AboutController {
     private $companyInfo;
     private $openingHours;
 
+    // Stores the about, company-info, and opening-hours models.
     public function __construct($about, $companyInfo, $openingHours) {
         $this->about = $about;
         $this->companyInfo = $companyInfo->getCompanyInfo();
@@ -13,6 +14,7 @@ class AboutController {
         $GLOBALS['footerOpeningHours'] = $this->openingHours;
     }
 
+    // Reads about sections and footer data, then renders the about page (Read).
     public function about() {
         $sections = $this->about->getSections();
         $companyInfo = $this->companyInfo;

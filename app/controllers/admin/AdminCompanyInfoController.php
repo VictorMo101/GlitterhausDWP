@@ -6,11 +6,13 @@ class AdminCompanyInfoController extends BaseAdminController {
     private $companyInfo;
     private $imageUploader;
 
+    // Stores the company-info model and image uploader dependencies.
     public function __construct($companyInfo) {
         $this->companyInfo = $companyInfo;
         $this->imageUploader = new ImageUploader(dirname(__DIR__, 3));
     }
 
+    // Updates company contact details and optionally replaces the logo (Update).
     public function update() {
         $this->requireAdmin();
 

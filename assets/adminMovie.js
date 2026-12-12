@@ -2,6 +2,7 @@ document.querySelectorAll('[data-movie-genre-picker]').forEach((picker) => {
     const select = picker.querySelector('[data-genre-select]');
     const selectedGenres = picker.querySelector('[data-selected-genres]');
 
+    // Updates or performs the update options browser interaction.
     const updateOptions = () => {
         const selectedIds = new Set(
             Array.from(selectedGenres.querySelectorAll('input[name="genreIds[]"]'))

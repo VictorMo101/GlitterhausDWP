@@ -6,12 +6,14 @@ class AdminAboutController extends BaseAdminController {
     private $companyInfo;
     private $openingHours;
 
+    // Stores the about, company-info, and opening-hours models.
     public function __construct($about, $companyInfo, $openingHours) {
         $this->about = $about;
         $this->companyInfo = $companyInfo;
         $this->openingHours = $openingHours;
     }
 
+    // Handles about-section Create, Update, and Delete actions, then renders admin content.
     public function adminAbout() {
         $this->requireAdmin();
 

@@ -6,10 +6,12 @@ const SCREENING_BUFFER_MINUTES = 15;
 class Movie {
     private $connection;
 
+    // Stores the PDO connection used for movie and genre CRUD.
     public function __construct($connection) {
         $this->connection = $connection;
     }
 
+    // Reads active movies that have future screenings (Read).
     public function getActiveMovies($searchTitle = '') {
         $query = "SELECT movieId, title, description, durationMinutes, posterUrl,
                          ageRatings.rating AS ageRating
@@ -32,6 +34,7 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Reads one active movie by ID (Read).
     public function getActiveMovieById($movieId) {
         $query = "SELECT movieId, title, description, durationMinutes, posterUrl,
                          ageRatings.rating AS ageRating
@@ -44,6 +47,7 @@ class Movie {
         return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
+    // Reads the genre names assigned to a movie (Read).
     public function getGenresByMovieId($movieId) {
         $query = "SELECT genres.genreName
                   FROM movieGenres
@@ -56,6 +60,7 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    // Reads future screenings for a movie (Read).
     public function getScreeningsByMovieId($movieId) {
         $query = "SELECT screeningId, startsAt, endsAt, ticketPrice,
                          auditoriums.name AS auditoriumName
@@ -70,6 +75,7 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Reads all movies, optionally filtered by title (Read).
     public function getAllMovies($searchTitle = '') {
         $parameters = [];
         $query = "SELECT movies.movieId, movies.title, movies.description,
@@ -86,6 +92,7 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Adds a title LIKE clause to a movie query when a search term is supplied.
     private function appendTitleSearch($query, &$parameters, $searchTitle, $hasWhereClause) {
         if ($searchTitle === '') {
             return $query;
@@ -98,6 +105,7 @@ class Movie {
         return $query;
     }
 
+    // Reads one movie and its age rating by ID (Read).
     public function getMovieById($movieId) {
         $query = "SELECT movies.movieId, movies.title, movies.description,
                          movies.durationMinutes, movies.posterUrl, movies.ageRatingId,
@@ -111,6 +119,7 @@ class Movie {
         return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
+    // Inserts a movie and returns its new ID (Create).
     public function createMovie($title, $description, $durationMinutes, $posterUrl, $ageRatingId, $isActive) {
         $query = "INSERT INTO movies
                       (title, description, durationMinutes, posterUrl, ageRatingId, isActive)
@@ -129,6 +138,7 @@ class Movie {
         return (int) $this->connection->lastInsertId();
     }
 
+    // Updates a movie's details and active status (Update).
     public function updateMovie($movieId, $title, $description, $durationMinutes, $posterUrl, $ageRatingId, $isActive) {
         $query = "UPDATE movies
                   SET title = :title, description = :description,
@@ -147,12 +157,14 @@ class Movie {
         ]);
     }
 
+    // Deletes a movie and its dependent records as defined by database constraints (Delete).
     public function deleteMovie($movieId) {
         $query = "DELETE FROM movies WHERE movieId = :movieId";
         $statement = $this->connection->prepare($query);
         $statement->execute(['movieId' => $movieId]);
     }
 
+    // Updates only the movie's active status (Update).
     public function setActive($movieId, $isActive) {
         $query = "UPDATE movies SET isActive = :isActive WHERE movieId = :movieId";
         $statement = $this->connection->prepare($query);
@@ -162,6 +174,7 @@ class Movie {
         ]);
     }
 
+    // Reads all available age ratings (Read).
     public function getAgeRatings() {
         $query = "SELECT ageRatingId, rating
                   FROM ageRatings
@@ -171,6 +184,7 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Reads all available genres (Read).
     public function getAllGenres() {
         $query = "SELECT genreId, genreName
                   FROM genres
@@ -180,6 +194,7 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Reads the genre IDs assigned to a movie (Read).
     public function getGenreIdsByMovieId($movieId) {
         $query = "SELECT genreId
                   FROM movieGenres
@@ -191,6 +206,7 @@ class Movie {
         return $statement->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    // Replaces a movie's genre links with the supplied genre IDs (Delete and Create).
     public function replaceGenres($movieId, $genreIds) {
         $genreIds = array_values(array_unique(array_map('intval', $genreIds)));
         $this->connection->beginTransaction();

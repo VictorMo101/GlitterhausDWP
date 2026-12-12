@@ -5,12 +5,14 @@ class MovieController {
     private $news;
     private $about;
 
+    // Stores the movie, news, and about models used by public pages.
     public function __construct($movie, $news, $about) {
         $this->movie = $movie;
         $this->news = $news;
         $this->about = $about;
     }
 
+    // Reads active movies, latest news, and about sections, then renders the home page (Read).
     public function movie() {
         $searchTitle = $_GET['search'] ?? '';
         if (!is_string($searchTitle)) {
@@ -26,6 +28,7 @@ class MovieController {
         require __DIR__ . '/../views/home.php';
     }
 
+    // Reads a movie, its genres, and future screenings, then renders details or a 404 page (Read).
     public function movieDetails() {
         $movieId = filter_input(INPUT_GET, 'movieId', FILTER_VALIDATE_INT);
         $movie = $movieId ? $this->movie->getActiveMovieById($movieId) : false;
