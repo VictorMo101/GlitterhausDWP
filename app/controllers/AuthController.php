@@ -1,5 +1,5 @@
 <?php
-// CONTROLLER: handles the form, asks the Model, then shows a View.
+// Coordinates authentication forms, User model CRUD, session state, and login/profile views.
 class AuthController {
     private const MIN_PASSWORD_LENGTH = 8;
     private const PASSWORD_REQUIREMENTS_MESSAGE =
@@ -7,10 +7,12 @@ class AuthController {
 
     private $user;
 
+    // Creates the controller and stores the User model used for account CRUD.
     public function __construct($user) {
         $this->user = $user;
     }
 
+    // Validates password length and character requirements; this method performs no CRUD.
     private function passwordMeetsRequirements($password) {
         $characterCount = preg_match_all('/./us', $password);
 
@@ -21,6 +23,7 @@ class AuthController {
             && preg_match('/[^A-Za-z0-9\s]/', $password) === 1;
     }
 
+    // Logs in a user by reading account credentials with findByUsername(), then creates the session.
     public function login() {
         $message = null;
 
@@ -44,6 +47,7 @@ class AuthController {
         require __DIR__ . '/../views/login.php';
     }
 
+    // Registers a new account: validates the form and uses create() to insert a user record (Create).
     public function register() {
         $message = null;
 
@@ -76,6 +80,9 @@ class AuthController {
         require __DIR__ . '/../views/register.php';
     }
 
+    // Displays and manages a signed-in user's profile:
+    // findById() reads the account, updateAccount() updates it (Update),
+    // and deleteAccount() removes it (Delete).
     public function profile() {
         if (!logged_in()) {
             redirect_to('index.php?page=login');
@@ -179,21 +186,19 @@ class AuthController {
         require __DIR__ . '/../views/profile.php';
     }
 
+    // Ends the user's authenticated session and redirects to the login page; this does not delete account data.
     public function logout() {
-        // Four steps to closing a session
-		// (i.e. logging out)
-
-		// 1. Unset all the session variables
+		// Clear the current user's session data.
 		$_SESSION = array();
-		
-		// 2. Destroy the session cookie
+
+		// Expire the session cookie when it exists.
 		if(isset($_COOKIE[session_name()])) {
 			setcookie(session_name(), '', time()-42000, '/');
 		}
-		
-		// 3. Destroy the session
+
+		// Destroy the server-side session, then return to the login page.
 		session_destroy();
-		
+
 		redirect_to("index.php?page=login&logout=1");
     }
 }

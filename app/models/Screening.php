@@ -4,10 +4,12 @@ require_once __DIR__ . '/Movie.php';
 class Screening {
     private $connection;
 
+    // Stores the PDO connection used for screening CRUD.
     public function __construct($connection) {
         $this->connection = $connection;
     }
 
+    // Reads screenings and booking counts for a movie (Read).
     public function getByMovieId($movieId) {
         $query = "SELECT screenings.screeningId, screenings.startsAt, screenings.endsAt,
                          screenings.ticketPrice, auditoriums.name AS auditoriumName,
@@ -25,6 +27,7 @@ class Screening {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Reads all auditorium types (Read).
     public function getAuditoriumTypes() {
         $query = "SELECT auditoriumTypeId, auditoriumTypeName
                   FROM auditoriumTypes
@@ -35,6 +38,7 @@ class Screening {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Creates screenings in available auditoriums and skips overlapping time slots (Create).
     public function autoSchedule($movieId, $auditoriumTypeId, array $candidateStarts, $ticketPrice) {
         sort($candidateStarts, SORT_STRING);
         $this->connection->beginTransaction();
@@ -155,6 +159,7 @@ class Screening {
         }
     }
 
+    // Deletes a screening and reports whether a row was removed (Delete).
     public function deleteScreening($screeningId) {
         $query = "DELETE FROM screenings WHERE screeningId = :screeningId";
         $statement = $this->connection->prepare($query);

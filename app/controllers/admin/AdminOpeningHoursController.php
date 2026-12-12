@@ -4,10 +4,12 @@ require_once __DIR__ . '/BaseAdminController.php';
 class AdminOpeningHoursController extends BaseAdminController {
     private $openingHours;
 
+    // Stores the opening-hours model used for updates.
     public function __construct($openingHours) {
         $this->openingHours = $openingHours;
     }
 
+    // Validates submitted times and updates each opening-hours row (Update).
     public function update() {
         $this->requireAdmin();
 

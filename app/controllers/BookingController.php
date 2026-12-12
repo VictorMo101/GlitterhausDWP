@@ -3,10 +3,12 @@
 class BookingController {
     private $booking;
 
+    // Stores the booking model used for user booking CRUD.
     public function __construct($booking) {
         $this->booking = $booking;
     }
 
+    // Reads the user's bookings and renders the bookings page (Read).
     public function index() {
         if (!logged_in()) {
             redirect_to('index.php?page=login');
@@ -18,6 +20,7 @@ class BookingController {
         require __DIR__ . '/../views/bookings.php';
     }
 
+    // Validates a POST and deletes the user's booking through deleteForUser() (Delete).
     public function delete() {
         if (!logged_in()) {
             redirect_to('index.php?page=login');
@@ -53,6 +56,7 @@ class BookingController {
         redirect_to('index.php?page=bookings');
     }
 
+    // Reads a user's invoice data and generates a PDF (Read).
     public function invoice() {
         if (!logged_in()) {
             redirect_to('index.php?page=login');
@@ -112,6 +116,7 @@ class BookingController {
         exit;
     }
 
+    // Reads available seats and creates a booking for the selected screening (Read and Create).
     public function movieBooking() {
         if (!logged_in()) {
             redirect_to('index.php?page=login');

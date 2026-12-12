@@ -2052,6 +2052,7 @@ footer .page-container {
     }
 
     .site-footer__hours {
+        flex: none;
         width: 100%;
     }
 

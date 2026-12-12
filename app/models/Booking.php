@@ -3,10 +3,12 @@
 class Booking {
     private $connection;
 
+    // Stores the PDO connection used for booking CRUD.
     public function __construct($connection) {
         $this->connection = $connection;
     }
 
+    // Reads a user's bookings with movie, screening, and seat details (Read).
     public function getForUser($userId) {
         $query = "SELECT bookings.bookingId, bookings.totalPrice,
                 movies.title, movies.posterUrl,
@@ -28,6 +30,7 @@ class Booking {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Deletes a booking only when it belongs to the authenticated user (Delete).
     public function deleteForUser($bookingId, $userId) {
         $statement = $this->connection->prepare(
             'DELETE FROM bookings
@@ -41,6 +44,7 @@ class Booking {
         return $statement->rowCount() > 0;
     }
 
+    // Reads booking and seat data for a user's invoice (Read).
     public function getInvoiceForUser($bookingId, $userId) {
         $bookingStatement = $this->connection->prepare(
             "SELECT bookings.bookingId, bookings.createdAt, bookings.totalPrice,
@@ -59,7 +63,7 @@ class Booking {
              INNER JOIN auditoriums ON auditoriums.auditoriumId = screenings.auditoriumId
              WHERE bookings.bookingId = :bookingId
                AND bookings.userId = :userId
-             LIMIT 1");  
+             LIMIT 1");
         $bookingStatement->execute([
             'bookingId' => $bookingId,
             'userId' => $userId
@@ -86,6 +90,7 @@ class Booking {
         ];
     }
 
+    // Reads a screening with auditorium seat availability (Read).
     public function getScreeningSeats($screeningId) {
         $query = "SELECT screenings.screeningId, screenings.movieId, screenings.startsAt,
                          screenings.endsAt, screenings.ticketPrice,
@@ -108,6 +113,7 @@ class Booking {
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Creates a booking and linked seat records inside a transaction (Create).
     public function create($userId, $screeningId, $seatIds) {
         $seatIds = array_values(array_unique(array_filter(array_map('intval', $seatIds))));
 

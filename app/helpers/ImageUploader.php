@@ -2,10 +2,12 @@
 class ImageUploader {
     private $projectRoot;
 
+    // Stores the project root used to validate and write uploaded files.
     public function __construct($projectRoot) {
         $this->projectRoot = $projectRoot;
     }
 
+    // Validates and creates an uploaded image file; no database record is created.
     public function store($fieldName, $feature) {
         if (!is_string($feature) || !preg_match('/^[a-z0-9][a-z0-9-]*$/D', $feature)) {
             throw new InvalidArgumentException('Invalid image upload feature.');
@@ -76,6 +78,7 @@ class ImageUploader {
         return $relativeDirectory . '/' . $fileName;
     }
 
+    // Deletes an uploaded image file (filesystem Delete), not a database record.
     public function delete($imagePath) {
         if (!is_string($imagePath)
             || !preg_match('#^assets/uploads/[a-z0-9][a-z0-9-]*/[a-f0-9]{32}\.(jpg|png|gif|webp)$#', $imagePath)) {

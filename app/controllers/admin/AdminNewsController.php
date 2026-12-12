@@ -6,11 +6,13 @@ class AdminNewsController extends BaseAdminController {
     private $news;
     private $imageUploader;
 
+    // Stores the news model and image uploader dependencies.
     public function __construct($news) {
         $this->news = $news;
         $this->imageUploader = new ImageUploader(dirname(__DIR__, 3));
     }
 
+    // Handles news article Create, Update, and Delete actions, including images.
     public function adminNews() {
         $this->requireAdmin();
 

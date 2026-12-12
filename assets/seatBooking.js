@@ -8,6 +8,7 @@ document.querySelectorAll('[data-seat-booking]').forEach((form) => {
     const ticketPrice = Number(form.dataset.ticketPrice);
     let selectedSeats = [];
 
+    // Updates or performs the available rows browser interaction.
     const availableRows = () => {
         const rows = new Map();
         seats.forEach((seat) => {
@@ -21,6 +22,7 @@ document.querySelectorAll('[data-seat-booking]').forEach((form) => {
         return rows;
     };
 
+    // Updates or performs the update browser interaction.
     const update = () => {
         selectedLabel.textContent = selectedSeats.length
             ? `${selectedSeats.length} selected`
@@ -48,6 +50,7 @@ document.querySelectorAll('[data-seat-booking]').forEach((form) => {
         });
     };
 
+    // Updates or performs the can add seat browser interaction.
     const canAddSeat = () => {
         if (selectedSeats.length === 0) {
             return Array.from(availableRows().values()).some((row) => row.length > 0);
@@ -59,6 +62,7 @@ document.querySelectorAll('[data-seat-booking]').forEach((form) => {
         return Boolean(nextSeat && Number(nextSeat.dataset.seatNumber) === Number(lastSeat.dataset.seatNumber) + 1);
     };
 
+    // Updates or performs the add seat browser interaction.
     const addSeat = () => {
         if (selectedSeats.length === 0) {
             return;
@@ -73,6 +77,7 @@ document.querySelectorAll('[data-seat-booking]').forEach((form) => {
         update();
     };
 
+    // Updates or performs the select starting seat browser interaction.
     const selectStartingSeat = (startingSeat) => {
         const desiredCount = Math.max(selectedSeats.length, 1);
         const row = availableRows().get(startingSeat.dataset.row) || [];
