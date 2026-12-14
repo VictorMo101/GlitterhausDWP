@@ -10,6 +10,7 @@ CREATE TRIGGER trigger_check_screening_time
 BEFORE INSERT ON screenings
 FOR EACH ROW
 BEGIN
+    -- Check that the screening ends after it starts.
     IF NEW.endsAt <= NEW.startsAt THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Screening end time must be after its start time.';
@@ -22,6 +23,7 @@ CREATE TRIGGER trigger_check_ticket_price
 BEFORE INSERT ON screenings
 FOR EACH ROW
 BEGIN
+    -- Reject ticket prices that are zero or negative.
     IF NEW.ticketPrice <= 0 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Ticket price must be greater than zero.';

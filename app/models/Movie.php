@@ -13,11 +13,13 @@ class Movie {
 
     // Reads active movies that have future screenings (Read).
     public function getActiveMovies($searchTitle = '') {
+        // Select movie information and its age rating.
         $query = "SELECT movieId, title, description, durationMinutes, posterUrl,
                          ageRatings.rating AS ageRating
                   FROM movies
                   LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
                   WHERE movies.isActive = 1";
+        // Only include movies that have an upcoming screening.
         $query .= " AND EXISTS (
                         SELECT 1
                         FROM screenings
@@ -25,9 +27,13 @@ class Movie {
                           AND screenings.startsAt >= NOW()
                     )";
         $parameters = [];
+        // Add a title search condition if a search phrase was entered.
         $query = $this->appendTitleSearch($query, $parameters, $searchTitle, true);
 
+         // Sort movies by creation date, newest first.
         $query .= " ORDER BY movies.createdAt DESC, movies.movieId DESC";
+
+        // Prepare and execute the query.
         $statement = $this->connection->prepare($query);
         $statement->execute($parameters);
 
