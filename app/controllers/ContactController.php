@@ -7,7 +7,7 @@ class ContactController {
         $this->mailer = $mailer;
     }
 
-    // Starts a new contact form session and renders the form (no CRUD).
+    // Starts a new contact form session and renders the form.
     public function contact() {
         // Bind each rendered form to one session and timestamp to detect replays and fast submissions.
         $_SESSION['contact_form_token'] = bin2hex(random_bytes(32));

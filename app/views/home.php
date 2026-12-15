@@ -44,6 +44,9 @@ require __DIR__ . '/partials/header.php';
                             <div class="poster-wrap">
                                 <img src="<?= htmlspecialchars($movie['posterUrl'], ENT_QUOTES, 'UTF-8') ?>"
                                      alt="Poster for <?= htmlspecialchars($movie['title'], ENT_QUOTES, 'UTF-8') ?>">
+                                <?php if (!empty($movie['streamsToday'])): ?>
+                                    <p class="streaming-today">Showing today!</p>
+                                <?php endif; ?>
                             </div>
                         <?php endif; ?>
                         <h3><?= htmlspecialchars($movie['title'], ENT_QUOTES, 'UTF-8') ?></h3>

@@ -61,12 +61,18 @@ $routes = [
     'contact' => [$contact, 'contact'],
     'contactSend' => [$contact, 'send'],
 ];
+// Get the page name from the URL.
+// If no page name is given, use the homepage.
 $page = $_GET['page'] ?? 'home';
 
+// Check if the requested page exists in the routes array.
 if (!isset($routes[$page])) {
+    // Set the HTTP status code to 404.
     http_response_code(404);
+    // Display the 404 page and stop execution.
     require __DIR__ . '/app/views/404.php';
     exit;
 }
 
+// Find the matching controller and execute its method.
 call_user_func($routes[$page]);
