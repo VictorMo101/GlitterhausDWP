@@ -15,7 +15,13 @@ class Movie {
     public function getActiveMovies($searchTitle = '') {
         // Select movie information and its age rating.
         $query = "SELECT movieId, title, description, durationMinutes, posterUrl,
-                         ageRatings.rating AS ageRating
+                         ageRatings.rating AS ageRating,
+                         EXISTS (
+                             SELECT screeningId
+                             FROM screenings
+                             WHERE movieId = movies.movieId
+                               AND DATE(startsAt) = CURRENT_DATE
+                         ) AS streamsToday
                   FROM movies
                   LEFT JOIN ageRatings ON ageRatings.ageRatingId = movies.ageRatingId
                   WHERE movies.isActive = 1";

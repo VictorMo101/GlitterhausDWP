@@ -291,6 +291,7 @@ h1 {
 }
 
 .poster-wrap {
+    position: relative;
     aspect-ratio: 2 / 3;
     overflow: hidden;
     background: var(--surface-light);
@@ -313,6 +314,21 @@ h1 {
 .movie-card h3 {
     margin-top: 1rem;
     margin-bottom: 0.35rem;
+}
+
+.movie-card .streaming-today {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    margin: 0;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    color: #22170f;
+    font-size: 0.75rem;
+    font-weight: 900;
+    background-color: #e8a45c90;
 }
 
 .movie-meta {
